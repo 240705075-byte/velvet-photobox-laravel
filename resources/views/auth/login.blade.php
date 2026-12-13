@@ -58,12 +58,12 @@
             @endif
         </div>
 
-        <!-- Tombol Login Besar & Mencolok -->
+        <!-- Tombol Login Besar dengan Tulisan Terang -->
         <div class="pt-3">
             <button type="submit"
-                    class="w-full py-4 sm:py-5 px-6 rounded-2xl font-extrabold text-sm sm:text-base uppercase tracking-widest bg-gradient-to-r from-[#4A0404] via-[#7A101D] to-[#4A0404] text-[#FFF0B3] border-2 border-[#D4AF37] shadow-[0_10px_25px_rgba(74,4,4,0.45)] hover:brightness-110 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2.5">
+                    class="w-full py-4 sm:py-5 px-6 rounded-2xl font-extrabold text-sm sm:text-base uppercase tracking-widest bg-gradient-to-r from-[#5A070B] via-[#8E1626] to-[#5A070B] text-white border-2 border-[#D4AF37] shadow-[0_10px_25px_rgba(74,4,4,0.45)] hover:brightness-110 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2.5">
                 <span>📸</span>
-                <span>Masuk ke Studio</span>
+                <span class="text-white">Masuk ke Studio</span>
             </button>
         </div>
 

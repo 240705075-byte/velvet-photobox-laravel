@@ -1158,19 +1158,41 @@
                 throw new Error(result.message || 'Gagal menyimpan ke galeri.');
             }
 
-            // 1. Download Langsung + Simpan ke Galeri
+            // 1. Download Langsung + Simpan ke Galeri (Mendukung iPhone Share Sheet & Blob URL)
             btnDownloadLocal.addEventListener('click', async () => {
                 const dataUrl = canvas.toDataURL('image/png');
-                const link = document.createElement('a');
-                link.download = `VelvetBooth_${Date.now()}.png`;
-                link.href = dataUrl;
-                link.click();
+                const fileName = `VelvetBooth_${Date.now()}.png`;
 
                 try {
                     await persistStripToGallery('direct');
                 } catch (err) {
                     alert(err.message);
                 }
+
+                const blob = await (await fetch(dataUrl)).blob();
+                const file = new File([blob], fileName, { type: 'image/png' });
+
+                const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+                if (isIOS && navigator.canShare && navigator.canShare({ files: [file] })) {
+                    try {
+                        await navigator.share({
+                            files: [file],
+                            title: 'Velvet Booth Strip'
+                        });
+                        return;
+                    } catch (shareErr) {
+                        if (shareErr.name === 'AbortError') return;
+                    }
+                }
+
+                const blobUrl = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = blobUrl;
+                link.download = fileName;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
             });
 
             // 2. QR Code + Simpan ke Galeri
