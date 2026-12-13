@@ -32,11 +32,11 @@
             @endif
 
             @if ($photos->count() > 0)
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
                     @foreach ($photos as $photo)
-                        <div class="bg-[#3B0208]/75 border border-[#D4AF37]/25 rounded-2xl p-4 flex flex-col justify-between shadow-xl">
+                        <div class="bg-[#3B0208]/80 border border-[#D4AF37]/25 rounded-2xl p-3.5 flex flex-col justify-between">
                             <div>
-                                <div class="w-full h-72 bg-[#160002] rounded-xl overflow-hidden border border-[#D4AF37]/20 flex items-center justify-center">
+                                <div class="w-full h-64 bg-[#160002] rounded-xl overflow-hidden border border-[#D4AF37]/20 flex items-center justify-center">
                                     <img src="{{ $photo->image_path }}"
                                          alt="{{ $photo->title ?? 'Velvet Booth Photo' }}"
                                          loading="lazy"
@@ -45,7 +45,7 @@
                                 </div>
 
                                 <div class="mt-3">
-                                    <h2 class="font-serif font-bold text-base text-[#FAF6F0] truncate">
+                                    <h2 class="font-serif font-bold text-sm text-[#FAF6F0] truncate">
                                         {{ $photo->title ?: 'Velvet Booth Session' }}
                                     </h2>
                                     @if ($photo->caption_text)
@@ -53,13 +53,13 @@
                                             {{ $photo->caption_text }}
                                         </p>
                                     @endif
-                                    <p class="text-[11px] text-[#FAF6F0]/55 mt-1.5">
+                                    <p class="text-[11px] text-[#FAF6F0]/55 mt-1">
                                         {{ $photo->created_at?->format('d M Y, H:i') }} • Filter: {{ $photo->filter_used ?: 'none' }}
                                     </p>
                                 </div>
                             </div>
 
-                            <div class="mt-4 pt-3 border-t border-[#D4AF37]/15 flex items-center justify-between gap-2">
+                            <div class="mt-3.5 pt-3 border-t border-[#D4AF37]/15 flex items-center justify-between gap-2">
                                 <a href="{{ $photo->image_path }}"
                                    download="VelvetBooth_{{ $photo->id }}.jpg"
                                    class="flex-1 text-center py-2 px-3 rounded-xl text-xs font-bold uppercase tracking-wider bg-[#D4AF37] text-[#240105] hover:brightness-110 transition">

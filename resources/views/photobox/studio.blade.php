@@ -841,7 +841,7 @@
                 });
             });
 
-            function getCompressedImageData(quality = 0.72, maxWidth = 680) {
+            function getCompressedImageData(quality = 0.65, maxWidth = 520) {
                 if (canvas.width <= maxWidth) {
                     return canvas.toDataURL('image/jpeg', quality);
                 }

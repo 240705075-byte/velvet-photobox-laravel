@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Photo;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class GalleryController extends Controller
@@ -20,8 +19,8 @@ class GalleryController extends Controller
                 'image_path',
                 'created_at',
             ])
-            ->latest()
-            ->paginate(12);
+            ->orderByDesc('id')
+            ->simplePaginate(8);
 
         return view('gallery.index', compact('photos'));
     }
