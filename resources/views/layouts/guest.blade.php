@@ -49,8 +49,8 @@
                 </div>
             </div>
 
-            <p class="mt-6 text-xs text-rose-200/60 z-10">
-                &copy; {{ date('Y') }} Velvet Maroon Studio • Aesthetic 4, 6 & 8 Strip
+            <p class="mt-6 text-center text-xs tracking-wider text-rose-200/75 z-10">
+                &copy; {{ date('Y') }} <span class="text-[#D4AF37] font-semibold">Velvet Maroon Studio</span> • Made by <span class="text-[#FAF6F0] font-semibold">Muhammad Naufal</span>
             </p>
         </div>
     </body>
