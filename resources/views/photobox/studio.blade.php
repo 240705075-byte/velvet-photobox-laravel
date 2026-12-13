@@ -24,10 +24,7 @@
                     <!-- Kotak Kamera dengan Rasio Tetap 4:3 Anti-Gepeng -->
                     <div class="relative w-full aspect-[4/3] bg-[#160002] rounded-2xl overflow-hidden border-2 border-[#D4AF37]/50 shadow-2xl">
                         <video id="webcam" autoplay playsinline muted
-                               class="w-full h-full object-cover transform -scale-x-100 transition-all duration-200"></video>
-
-                        <canvas id="fx-live-canvas"
-                                class="hidden absolute inset-0 w-full h-full object-cover z-10 pointer-events-none"></canvas>
+                               class="w-full h-full object-cover transform -scale-x-100 transition-transform duration-150"></video>
 
                         <!-- Overlay Hitungan Mundur 7 Detik -->
                         <div id="countdown-overlay"
@@ -339,9 +336,6 @@
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const video = document.getElementById('webcam');
-            const fxLiveCanvas = document.getElementById('fx-live-canvas');
-            const fxLiveCtx = fxLiveCanvas.getContext('2d');
-
             const canvas = document.getElementById('photobox-canvas');
             const ctx = canvas.getContext('2d');
 
@@ -379,11 +373,7 @@
             let activeFilter = 'none';
             let capturedFrames = [];
             let isCapturing = false;
-            let liveFxAnimFrame = null;
             let hasSavedCurrentSession = false;
-
-            const tempBuffer = document.createElement('canvas');
-            const tempBufferCtx = tempBuffer.getContext('2d', { willReadFrequently: true });
 
             const STICKER_PACKS = {
                 party: ['🎉', '🥳', '🎊', '🎈', '✨', '🪩', '💥', '🥂'],
@@ -396,6 +386,37 @@
                 cute: ['🧸', '🐱', '🐰', '🐾', '🍭', '💕', '🐣', '🌟']
             };
 
+            const THEME_PALETTES = {
+                filmstrip: { bg: '#141414', text: '#F59E0B' },
+                polaroid:  { bg: '#FAF6F0', text: '#3B0208' },
+                magazine:  { bg: '#2B0106', text: '#D4AF37' },
+                loveletter:{ bg: '#FFE4EC', text: '#9D174D' },
+                scrapbook: { bg: '#F5EBE0', text: '#582F0E' },
+                gatsby:    { bg: '#0D0B0E', text: '#EAB308' },
+                disco:     { bg: '#090514', text: '#38BDF8' },
+                botanical: { bg: '#132A1C', text: '#E9EDC9' },
+                cinema:    { bg: '#3D0000', text: '#FACC15' },
+                checker:   { bg: '#1F1F1F', text: '#FAF6F0' },
+                museum:    { bg: '#F8FAFC', text: '#0F172A' },
+                cyber:     { bg: '#020617', text: '#22D3EE' }
+            };
+
+            const FILTER_MAP = {
+                flawless:  'brightness(1.13) contrast(1.03) saturate(1.14)',
+                glowing:   'brightness(1.18) contrast(1.06) saturate(1.24)',
+                glassskin: 'brightness(1.16) contrast(1.04) sepia(0.12) hue-rotate(-10deg) saturate(1.26)',
+                bright:    'brightness(1.25) contrast(1.08) saturate(1.12)',
+                natural:   'brightness(1.06) contrast(1.04) saturate(1.14)',
+                champagne: 'brightness(1.14) sepia(0.22) saturate(1.25) contrast(1.06)',
+                vintage:   'sepia(0.38) contrast(1.1) brightness(0.98) saturate(1.22)',
+                bw:        'grayscale(1) contrast(1.28) brightness(1.04)',
+                rose:      'sepia(0.2) hue-rotate(-22deg) saturate(1.36) brightness(1.08)',
+                sunset:    'sepia(0.32) hue-rotate(-12deg) saturate(1.42) brightness(1.08) contrast(1.08)',
+                cool:      'hue-rotate(16deg) saturate(1.22) contrast(1.12) brightness(1.06)',
+                retro90:   'sepia(0.26) contrast(1.24) saturate(1.48) brightness(0.96)',
+                fisheye:   'contrast(1.12) saturate(1.22)'
+            };
+
             function resetSessionSaveFlag() {
                 hasSavedCurrentSession = false;
                 if (gallerySyncStatus) {
@@ -403,16 +424,22 @@
                 }
             }
 
-            function applyVideoMirrorStyle() {
+            function getVideoTransformStyle() {
+                const mirrorScale = isMirrored ? -1 : 1;
+                const zoomScale = activeFilter === 'fisheye' ? 1.24 : 1;
+                return `scale(${mirrorScale * zoomScale}, ${zoomScale})`;
+            }
+
+            function applyVideoStyle() {
+                video.style.transform = getVideoTransformStyle();
+                video.style.filter = FILTER_MAP[activeFilter] || 'none';
+                video.style.borderRadius = activeFilter === 'fisheye' ? '9999px' : '0px';
+
                 if (isMirrored) {
-                    video.classList.add('-scale-x-100');
-                    video.style.transform = 'scaleX(-1)';
                     btnToggleMirror.textContent = '🪞 Mirror: ON';
                     btnToggleMirror.classList.add('bg-[#D4AF37]', 'text-[#240105]');
                     btnToggleMirror.classList.remove('bg-[#240105]/85', 'text-[#F3E5AB]');
                 } else {
-                    video.classList.remove('-scale-x-100');
-                    video.style.transform = 'scaleX(1)';
                     btnToggleMirror.textContent = '🪞 Mirror: OFF';
                     btnToggleMirror.classList.remove('bg-[#D4AF37]', 'text-[#240105]');
                     btnToggleMirror.classList.add('bg-[#240105]/85', 'text-[#F3E5AB]');
@@ -421,25 +448,20 @@
 
             btnToggleMirror.addEventListener('click', () => {
                 isMirrored = !isMirrored;
-                applyVideoMirrorStyle();
+                applyVideoStyle();
             });
 
             async function initCamera() {
                 if (currentStream) {
                     currentStream.getTracks().forEach(track => track.stop());
                 }
-
                 try {
                     currentStream = await navigator.mediaDevices.getUserMedia({
-                        video: {
-                            facingMode: facingMode,
-                            width: { ideal: 1280 },
-                            height: { ideal: 960 }
-                        },
+                        video: { facingMode, width: { ideal: 960 }, height: { ideal: 720 } },
                         audio: false
                     });
                     video.srcObject = currentStream;
-                    applyVideoMirrorStyle();
+                    applyVideoStyle();
                 } catch (err) {
                     document.getElementById('camera-status').textContent = 'Mode Galeri (Kamera Off)';
                 }
@@ -451,191 +473,27 @@
                 initCamera();
             });
 
-            function getCanvasFilterString(filterName) {
-                switch (filterName) {
-                    case 'flawless':
-                        return 'brightness(1.13) contrast(1.03) saturate(1.14) blur(0.65px)';
-                    case 'glowing':
-                        return 'brightness(1.18) contrast(1.06) saturate(1.24) blur(0.4px)';
-                    case 'glassskin':
-                        return 'brightness(1.16) contrast(1.04) sepia(0.12) hue-rotate(-10deg) saturate(1.26) blur(0.5px)';
-                    case 'bright':
-                        return 'brightness(1.25) contrast(1.08) saturate(1.12)';
-                    case 'natural':
-                        return 'brightness(1.06) contrast(1.04) saturate(1.14)';
-                    case 'champagne':
-                        return 'brightness(1.14) sepia(0.22) saturate(1.25) contrast(1.06)';
-                    case 'vintage':
-                        return 'sepia(0.38) contrast(1.1) brightness(0.98) saturate(1.22)';
-                    case 'bw':
-                        return 'grayscale(1) contrast(1.28) brightness(1.04)';
-                    case 'rose':
-                        return 'sepia(0.2) hue-rotate(-22deg) saturate(1.36) brightness(1.08)';
-                    case 'sunset':
-                        return 'sepia(0.32) hue-rotate(-12deg) saturate(1.42) brightness(1.08) contrast(1.08)';
-                    case 'cool':
-                        return 'hue-rotate(16deg) saturate(1.22) contrast(1.12) brightness(1.06)';
-                    case 'retro90':
-                        return 'sepia(0.26) contrast(1.24) saturate(1.48) brightness(0.96)';
-                    case 'fisheye':
-                        return 'contrast(1.12) saturate(1.22)';
-                    default:
-                        return 'none';
-                }
-            }
-
-            function applyBeautyGlowPass(targetCtx, sourceCanvas, w, h, filterName) {
-                if (!['flawless', 'glowing', 'glassskin'].includes(filterName)) return;
-
-                targetCtx.save();
-                targetCtx.globalAlpha = filterName === 'glowing' ? 0.28 : 0.22;
-                targetCtx.globalCompositeOperation = 'screen';
-                targetCtx.filter = 'blur(8px) brightness(1.15)';
-                targetCtx.drawImage(sourceCanvas, 0, 0, w, h);
-                targetCtx.restore();
-            }
-
-            function renderConvexMirrorEffect(sourceElement, targetCanvas, targetCtx, width, height, mirror) {
-                tempBuffer.width = width;
-                tempBuffer.height = height;
-
-                const vw = sourceElement.videoWidth || sourceElement.naturalWidth || 640;
-                const vh = sourceElement.videoHeight || sourceElement.naturalHeight || 480;
-                const vRatio = vw / vh;
-                const tRatio = width / height;
-                let sx, sy, sWidth, sHeight;
-
-                if (vRatio > tRatio) {
-                    sHeight = vh;
-                    sWidth = vh * tRatio;
-                    sx = (vw - sWidth) / 2;
-                    sy = 0;
-                } else {
-                    sWidth = vw;
-                    sHeight = vw / tRatio;
-                    sx = 0;
-                    sy = (vh - sHeight) / 2;
-                }
-
-                tempBufferCtx.save();
-                tempBufferCtx.filter = 'contrast(1.12) saturate(1.22)';
-                if (mirror) {
-                    tempBufferCtx.translate(width, 0);
-                    tempBufferCtx.scale(-1, 1);
-                }
-                tempBufferCtx.drawImage(sourceElement, sx, sy, sWidth, sHeight, 0, 0, width, height);
-                tempBufferCtx.restore();
-
-                const srcData = tempBufferCtx.getImageData(0, 0, width, height);
-                const dstData = targetCtx.createImageData(width, height);
-                const src = srcData.data;
-                const dst = dstData.data;
-
-                const cx = width / 2;
-                const cy = height / 2;
-                const maxRadius = Math.min(cx, cy);
-                const strength = 0.58;
-
-                for (let y = 0; y < height; y++) {
-                    const dy = (y - cy) / maxRadius;
-                    const dy2 = dy * dy;
-
-                    for (let x = 0; x < width; x++) {
-                        const dx = (x - cx) / maxRadius;
-                        const r2 = dx * dx + dy2;
-                        const dstIdx = (y * width + x) * 4;
-
-                        if (r2 <= 1.0) {
-                            const factor = 1 - strength * (1 - r2);
-                            const srcX = Math.floor(cx + dx * factor * maxRadius);
-                            const srcY = Math.floor(cy + dy * factor * maxRadius);
-
-                            if (srcX >= 0 && srcX < width && srcY >= 0 && srcY < height) {
-                                const srcIdx = (srcY * width + srcX) * 4;
-                                dst[dstIdx] = src[srcIdx];
-                                dst[dstIdx + 1] = src[srcIdx + 1];
-                                dst[dstIdx + 2] = src[srcIdx + 2];
-                                dst[dstIdx + 3] = 255;
-                            }
-                        } else {
-                            const srcIdx = (y * width + x) * 4;
-                            dst[dstIdx] = src[srcIdx] * 0.22;
-                            dst[dstIdx + 1] = src[srcIdx + 1] * 0.1;
-                            dst[dstIdx + 2] = src[srcIdx + 2] * 0.14;
-                            dst[dstIdx + 3] = 255;
-                        }
-                    }
-                }
-
-                targetCanvas.width = width;
-                targetCanvas.height = height;
-                targetCtx.putImageData(dstData, 0, 0);
-
-                targetCtx.save();
-                targetCtx.beginPath();
-                targetCtx.arc(cx, cy, maxRadius - 2, 0, Math.PI * 2);
-                targetCtx.lineWidth = 5;
-                targetCtx.strokeStyle = '#D4AF37';
-                targetCtx.stroke();
-
-                const grad = targetCtx.createRadialGradient(
-                    cx - maxRadius * 0.35, cy - maxRadius * 0.35, 5,
-                    cx - maxRadius * 0.35, cy - maxRadius * 0.35, maxRadius * 0.55
-                );
-                grad.addColorStop(0, 'rgba(255, 255, 255, 0.28)');
-                grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
-                targetCtx.fillStyle = grad;
-                targetCtx.beginPath();
-                targetCtx.arc(cx, cy, maxRadius - 4, 0, Math.PI * 2);
-                targetCtx.fill();
-                targetCtx.restore();
-            }
-
-            function startLiveFxLoop() {
-                if (liveFxAnimFrame) cancelAnimationFrame(liveFxAnimFrame);
-
-                function loop() {
-                    if (activeFilter !== 'fisheye') return;
-                    if (video.readyState >= 2) {
-                        renderConvexMirrorEffect(video, fxLiveCanvas, fxLiveCtx, 360, 270, isMirrored);
-                    }
-                    liveFxAnimFrame = requestAnimationFrame(loop);
-                }
-                loop();
-            }
-
             document.querySelectorAll('.filter-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     document.querySelectorAll('.filter-btn').forEach(b => {
                         b.classList.remove('active', 'bg-[#D4AF37]', 'text-[#240105]', 'border-[#D4AF37]');
                         b.classList.add('bg-[#240105]/70', 'text-[#FAF6F0]', 'border-[#D4AF37]/30');
                     });
-
                     btn.classList.add('active', 'bg-[#D4AF37]', 'text-[#240105]', 'border-[#D4AF37]');
                     btn.classList.remove('bg-[#240105]/70', 'text-[#FAF6F0]', 'border-[#D4AF37]/30');
 
                     activeFilter = btn.dataset.filter;
-                    video.style.filter = getCanvasFilterString(activeFilter);
-                    applyVideoMirrorStyle();
-
-                    if (activeFilter === 'fisheye') {
-                        fxLiveCanvas.classList.remove('hidden');
-                        startLiveFxLoop();
-                    } else {
-                        fxLiveCanvas.classList.add('hidden');
-                        if (liveFxAnimFrame) cancelAnimationFrame(liveFxAnimFrame);
-                    }
+                    applyVideoStyle();
                 });
             });
 
-            function drawImageCover(targetCtx, sourceElement, x, y, w, h, mirror = true) {
+            function drawImageCover(targetCtx, sourceElement, x, y, w, h, mirror = true, isFisheye = false) {
                 const vw = sourceElement.videoWidth || sourceElement.naturalWidth || 640;
                 const vh = sourceElement.videoHeight || sourceElement.naturalHeight || 480;
                 const vRatio = vw / vh;
                 const tRatio = w / h;
 
                 let sx, sy, sWidth, sHeight;
-
                 if (vRatio > tRatio) {
                     sHeight = vh;
                     sWidth = vh * tRatio;
@@ -649,6 +507,17 @@
                 }
 
                 targetCtx.save();
+                if (isFisheye) {
+                    targetCtx.fillStyle = '#120608';
+                    targetCtx.fillRect(x, y, w, h);
+                    const cx = x + w / 2;
+                    const cy = y + h / 2;
+                    const r = Math.min(w, h) * 0.46;
+                    targetCtx.beginPath();
+                    targetCtx.arc(cx, cy, r, 0, Math.PI * 2);
+                    targetCtx.clip();
+                }
+
                 if (mirror) {
                     targetCtx.translate(x + w, y);
                     targetCtx.scale(-1, 1);
@@ -656,30 +525,32 @@
                 } else {
                     targetCtx.drawImage(sourceElement, sx, sy, sWidth, sHeight, x, y, w, h);
                 }
+
+                if (isFisheye) {
+                    targetCtx.restore();
+                    targetCtx.save();
+                    targetCtx.beginPath();
+                    targetCtx.arc(x + w / 2, y + h / 2, Math.min(w, h) * 0.46, 0, Math.PI * 2);
+                    targetCtx.lineWidth = 3;
+                    targetCtx.strokeStyle = '#D4AF37';
+                    targetCtx.stroke();
+                }
                 targetCtx.restore();
             }
 
             function captureSingleShot(sourceEl = video, mirrorFlag = isMirrored) {
                 const shotCanvas = document.createElement('canvas');
-                shotCanvas.width = 640;
-                shotCanvas.height = 480;
+                shotCanvas.width = 480;
+                shotCanvas.height = 360;
                 const shotCtx = shotCanvas.getContext('2d');
 
-                if (activeFilter === 'fisheye') {
-                    renderConvexMirrorEffect(sourceEl, shotCanvas, shotCtx, 640, 480, mirrorFlag);
-                } else {
-                    shotCtx.filter = getCanvasFilterString(activeFilter);
-                    drawImageCover(shotCtx, sourceEl, 0, 0, 640, 480, mirrorFlag);
-                    shotCtx.filter = 'none';
-                    applyBeautyGlowPass(shotCtx, shotCanvas, 640, 480, activeFilter);
-                }
-
+                shotCtx.filter = FILTER_MAP[activeFilter] || 'none';
+                drawImageCover(shotCtx, sourceEl, 0, 0, 480, 360, mirrorFlag, activeFilter === 'fisheye');
+                shotCtx.filter = 'none';
                 return shotCanvas;
             }
 
-            btnUploadGallery.addEventListener('click', () => {
-                galleryFileInput.click();
-            });
+            btnUploadGallery.addEventListener('click', () => galleryFileInput.click());
 
             galleryFileInput.addEventListener('change', async (e) => {
                 const files = Array.from(e.target.files);
@@ -687,14 +558,10 @@
 
                 const selectedOpt = stripLayoutSelect.options[stripLayoutSelect.selectedIndex];
                 const maxSlots = parseInt(selectedOpt.dataset.slots || '4', 10);
-
-                if (capturedFrames.length >= maxSlots) {
-                    capturedFrames = [];
-                }
+                if (capturedFrames.length >= maxSlots) capturedFrames = [];
 
                 for (const file of files) {
                     if (capturedFrames.length >= maxSlots) break;
-
                     const img = await new Promise((resolve) => {
                         const reader = new FileReader();
                         reader.onload = (ev) => {
@@ -704,9 +571,7 @@
                         };
                         reader.readAsDataURL(file);
                     });
-
-                    const processedFrame = captureSingleShot(img, false);
-                    capturedFrames.push(processedFrame);
+                    capturedFrames.push(captureSingleShot(img, false));
                 }
 
                 galleryFileInput.value = '';
@@ -725,14 +590,14 @@
                 if (!icons || !icons.length) return;
 
                 const positions = [
-                    { px: x + 6, py: y + 26, size: 24, rot: -0.2 },
-                    { px: x + w * 0.45, py: y + 20, size: 18, rot: 0.15 },
-                    { px: x + w - 32, py: y + 28, size: 25, rot: 0.2 },
-                    { px: x + 4, py: y + h * 0.52, size: 19, rot: -0.15 },
-                    { px: x + w - 26, py: y + h * 0.52, size: 20, rot: 0.18 },
-                    { px: x + 8, py: y + h - 10, size: 24, rot: 0.15 },
-                    { px: x + w * 0.5, py: y + h - 8, size: 18, rot: -0.1 },
-                    { px: x + w - 34, py: y + h - 10, size: 26, rot: -0.2 }
+                    { px: x + 6, py: y + 24, size: 22, rot: -0.2 },
+                    { px: x + w * 0.45, py: y + 18, size: 17, rot: 0.15 },
+                    { px: x + w - 30, py: y + 26, size: 23, rot: 0.2 },
+                    { px: x + 4, py: y + h * 0.52, size: 18, rot: -0.15 },
+                    { px: x + w - 24, py: y + h * 0.52, size: 19, rot: 0.18 },
+                    { px: x + 8, py: y + h - 10, size: 22, rot: 0.15 },
+                    { px: x + w * 0.5, py: y + h - 8, size: 17, rot: -0.1 },
+                    { px: x + w - 32, py: y + h - 10, size: 24, rot: -0.2 }
                 ];
 
                 positions.forEach((pos, idx) => {
@@ -752,46 +617,12 @@
                 const slotCount = parseInt(selectedOpt.dataset.slots || '4', 10);
                 const themeStyle = themeStyleSelect.value;
 
-                let bgColor = selectedOpt.dataset.bg || '#4A0404';
-                let textColor = selectedOpt.dataset.text || '#F3E5AB';
-
-                if (themeStyle === 'filmstrip') {
-                    bgColor = '#141414';
-                    textColor = '#F59E0B';
-                } else if (themeStyle === 'polaroid') {
-                    bgColor = '#FAF6F0';
-                    textColor = '#3B0208';
-                } else if (themeStyle === 'magazine') {
-                    bgColor = '#2B0106';
-                    textColor = '#D4AF37';
-                } else if (themeStyle === 'loveletter') {
-                    bgColor = '#FFE4EC';
-                    textColor = '#9D174D';
-                } else if (themeStyle === 'scrapbook') {
-                    bgColor = '#F5EBE0';
-                    textColor = '#582F0E';
-                } else if (themeStyle === 'gatsby') {
-                    bgColor = '#0D0B0E';
-                    textColor = '#EAB308';
-                } else if (themeStyle === 'disco') {
-                    bgColor = '#090514';
-                    textColor = '#38BDF8';
-                } else if (themeStyle === 'botanical') {
-                    bgColor = '#132A1C';
-                    textColor = '#E9EDC9';
-                } else if (themeStyle === 'cinema') {
-                    bgColor = '#3D0000';
-                    textColor = '#FACC15';
-                } else if (themeStyle === 'checker') {
-                    bgColor = '#1F1F1F';
-                    textColor = '#FAF6F0';
-                } else if (themeStyle === 'museum') {
-                    bgColor = '#F8FAFC';
-                    textColor = '#0F172A';
-                } else if (themeStyle === 'cyber') {
-                    bgColor = '#020617';
-                    textColor = '#22D3EE';
-                }
+                const palette = THEME_PALETTES[themeStyle] || {
+                    bg: selectedOpt.dataset.bg || '#4A0404',
+                    text: selectedOpt.dataset.text || '#F3E5AB'
+                };
+                const bgColor = palette.bg;
+                const textColor = palette.text;
 
                 const stickerPack = stickerSelect.value;
                 const customCaption = captionInput.value.trim();
@@ -800,13 +631,12 @@
 
                 const cols = slotCount > 4 ? 2 : 1;
                 const rows = Math.ceil(slotCount / cols);
+                const sideMargin = themeStyle === 'filmstrip' ? 44 : 28;
+                const headerH = ['magazine', 'cinema', 'loveletter', 'museum'].includes(themeStyle) ? 74 : 26;
+                const footerH = ['polaroid', 'museum'].includes(themeStyle) ? 110 : 94;
+                const gap = themeStyle === 'filmstrip' ? 20 : 16;
 
-                const sideMargin = themeStyle === 'filmstrip' ? 46 : 30;
-                const headerH = ['magazine', 'cinema', 'loveletter', 'museum'].includes(themeStyle) ? 76 : 28;
-                const footerH = ['polaroid', 'museum'].includes(themeStyle) ? 115 : 98;
-                const gap = themeStyle === 'filmstrip' ? 22 : 18;
-
-                const slotW = cols === 1 ? 380 : 280;
+                const slotW = cols === 1 ? 360 : 260;
                 const slotH = Math.round(slotW * 0.75);
 
                 canvas.width = sideMargin * 2 + cols * slotW + (cols - 1) * gap;
@@ -817,128 +647,59 @@
 
                 const isLightBg = ['#FAF6F0', '#FFE4EC', '#F5EBE0', '#F8FAFC'].includes(bgColor);
 
-                if (themeStyle === 'checker') {
-                    const sq = 16;
+                if (themeStyle === 'filmstrip') {
                     ctx.fillStyle = '#FAF6F0';
-                    for (let cy = 0; cy < canvas.height; cy += sq) {
-                        for (let cx = 0; cx < canvas.width; cx += sq) {
-                            if (((cx / sq) + (cy / sq)) % 2 === 0) {
-                                ctx.fillRect(cx, cy, sq, sq);
-                            }
-                        }
-                    }
-                    ctx.fillStyle = '#240105';
-                    ctx.fillRect(16, 16, canvas.width - 32, canvas.height - 32);
-                } else if (themeStyle === 'cyber') {
-                    ctx.strokeStyle = 'rgba(34, 211, 238, 0.18)';
-                    ctx.lineWidth = 1;
-                    for (let gx = 0; gx < canvas.width; gx += 24) {
-                        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, canvas.height); ctx.stroke();
-                    }
-                    for (let gy = 0; gy < canvas.height; gy += 24) {
-                        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(canvas.width, gy); ctx.stroke();
-                    }
-                    ctx.strokeStyle = '#22D3EE';
-                    ctx.lineWidth = 3;
-                    ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
-                } else if (themeStyle === 'gatsby') {
-                    ctx.strokeStyle = '#EAB308';
-                    ctx.lineWidth = 3;
-                    ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
-                    ctx.lineWidth = 1;
-                    ctx.strokeRect(17, 17, canvas.width - 34, canvas.height - 34);
-                } else if (themeStyle === 'museum') {
-                    ctx.fillStyle = '#0F172A';
-                    ctx.textAlign = 'center';
-                    ctx.font = 'bold 18px Georgia, serif';
-                    ctx.fillText('VELVET GALLERY EXHIBITION', canvas.width / 2, 42);
-                    ctx.font = '10px monospace';
-                    ctx.fillStyle = '#64748B';
-                    ctx.fillText('ARCHIVE COLLECTION  •  CURATED BY MUHAMMAD NAUFAL', canvas.width / 2, 60);
-                    ctx.strokeStyle = '#CBD5E1';
-                    ctx.lineWidth = 1.5;
-                    ctx.strokeRect(14, 14, canvas.width - 28, canvas.height - 28);
-                } else if (themeStyle === 'filmstrip') {
-                    ctx.fillStyle = '#FAF6F0';
-                    const holeW = 14;
-                    const holeH = 20;
                     for (let hy = 18; hy < canvas.height - 18; hy += 36) {
                         ctx.beginPath();
-                        ctx.roundRect(14, hy, holeW, holeH, 4);
-                        ctx.fill();
-
-                        ctx.beginPath();
-                        ctx.roundRect(canvas.width - 14 - holeW, hy, holeW, holeH, 4);
+                        ctx.roundRect(14, hy, 13, 19, 4);
+                        ctx.roundRect(canvas.width - 27, hy, 13, 19, 4);
                         ctx.fill();
                     }
                 } else if (themeStyle === 'magazine') {
                     ctx.fillStyle = '#D4AF37';
                     ctx.textAlign = 'center';
-                    ctx.font = 'bold 26px Georgia, serif';
-                    ctx.fillText('VOGUE • VELVET', canvas.width / 2, 42);
-
+                    ctx.font = 'bold 25px Georgia, serif';
+                    ctx.fillText('VOGUE • VELVET', canvas.width / 2, 40);
                     ctx.font = '10px sans-serif';
                     ctx.fillStyle = '#F3E5AB';
-                    ctx.fillText('EXCLUSIVE EDITION  |  ISSUE NO. 2026  |  PRIVATE STUDIO', canvas.width / 2, 60);
-
-                    ctx.strokeStyle = '#D4AF37';
-                    ctx.lineWidth = 1.5;
-                    ctx.beginPath();
-                    ctx.moveTo(sideMargin, 68);
-                    ctx.lineTo(canvas.width - sideMargin, 68);
-                    ctx.stroke();
+                    ctx.fillText('EXCLUSIVE EDITION  |  ISSUE NO. 2026  |  PRIVATE STUDIO', canvas.width / 2, 58);
                 } else if (themeStyle === 'loveletter') {
                     ctx.fillStyle = '#BE185D';
                     ctx.textAlign = 'center';
-                    ctx.font = 'bold 20px Georgia, serif';
-                    ctx.fillText('💌 XOXO • LOVE NOTES 💌', canvas.width / 2, 42);
+                    ctx.font = 'bold 19px Georgia, serif';
+                    ctx.fillText('💌 XOXO • LOVE NOTES 💌', canvas.width / 2, 40);
                     ctx.font = '11px sans-serif';
-                    ctx.fillText('Sealed with a kiss • Velvet Maroon Edition', canvas.width / 2, 60);
-
-                    ctx.strokeStyle = '#F472B6';
-                    ctx.setLineDash([8, 6]);
-                    ctx.lineWidth = 3;
-                    ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
-                    ctx.setLineDash([]);
-                } else if (themeStyle === 'disco') {
-                    ctx.strokeStyle = '#EC4899';
-                    ctx.lineWidth = 4;
-                    ctx.strokeRect(8, 8, canvas.width - 16, canvas.height - 16);
-                    ctx.strokeStyle = '#38BDF8';
-                    ctx.lineWidth = 2;
-                    ctx.strokeRect(15, 15, canvas.width - 30, canvas.height - 30);
+                    ctx.fillText('Sealed with a kiss • Velvet Maroon Edition', canvas.width / 2, 58);
+                } else if (themeStyle === 'cinema') {
+                    ctx.fillStyle = '#FACC15';
+                    ctx.textAlign = 'center';
+                    ctx.font = 'bold 19px monospace';
+                    ctx.fillText('🎟️ VIP ADMIT ONE • PREMIERE 🎟️', canvas.width / 2, 40);
+                    ctx.font = '10px monospace';
+                    ctx.fillText('ROW A  •  SEAT 01  •  VELVET CINEMA 2026', canvas.width / 2, 58);
+                } else if (themeStyle === 'museum') {
+                    ctx.fillStyle = '#0F172A';
+                    ctx.textAlign = 'center';
+                    ctx.font = 'bold 17px Georgia, serif';
+                    ctx.fillText('VELVET GALLERY EXHIBITION', canvas.width / 2, 40);
+                    ctx.font = '10px monospace';
+                    ctx.fillStyle = '#64748B';
+                    ctx.fillText('ARCHIVE COLLECTION  •  CURATED BY MUHAMMAD NAUFAL', canvas.width / 2, 58);
                 } else if (themeStyle === 'botanical') {
-                    ctx.strokeStyle = '#A3B18A';
-                    ctx.lineWidth = 3;
-                    ctx.strokeRect(12, 12, canvas.width - 24, canvas.height - 24);
-                    ctx.font = '20px serif';
+                    ctx.font = '19px serif';
                     ctx.fillText('🌿', 16, 28);
                     ctx.fillText('🌿', canvas.width - 36, 28);
                     ctx.fillText('🌺', 16, canvas.height - 16);
                     ctx.fillText('🌺', canvas.width - 36, canvas.height - 16);
-                } else if (themeStyle === 'cinema') {
-                    ctx.fillStyle = '#FACC15';
-                    ctx.textAlign = 'center';
-                    ctx.font = 'bold 20px monospace';
-                    ctx.fillText('🎟️ VIP ADMIT ONE • PREMIERE 🎟️', canvas.width / 2, 42);
-                    ctx.font = '10px monospace';
-                    ctx.fillText('ROW A  •  SEAT 01  •  VELVET CINEMA 2026', canvas.width / 2, 60);
-
-                    ctx.strokeStyle = '#FACC15';
-                    ctx.setLineDash([10, 8]);
-                    ctx.lineWidth = 2.5;
-                    ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
-                    ctx.setLineDash([]);
-                } else {
-                    ctx.strokeStyle = isLightBg ? '#4A0404' : '#D4AF37';
-                    ctx.lineWidth = 3;
-                    ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
                 }
+
+                ctx.strokeStyle = themeStyle === 'cyber' ? '#22D3EE' : (themeStyle === 'gatsby' ? '#EAB308' : (isLightBg ? '#4A0404' : '#D4AF37'));
+                ctx.lineWidth = 2.5;
+                ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
 
                 for (let i = 0; i < slotCount; i++) {
                     const colIdx = Math.floor(i / rows);
                     const rowIdx = i % rows;
-
                     const x = sideMargin + colIdx * (slotW + gap);
                     const y = headerH + rowIdx * (slotH + gap);
 
@@ -950,7 +711,7 @@
                         ctx.drawImage(capturedFrames[i], x, y, slotW, slotH);
                         ctx.restore();
 
-                        ctx.strokeStyle = themeStyle === 'disco' ? '#38BDF8' : 'rgba(212, 175, 55, 0.55)';
+                        ctx.strokeStyle = 'rgba(212, 175, 55, 0.55)';
                         ctx.lineWidth = 2;
                         ctx.strokeRect(x, y, slotW, slotH);
 
@@ -961,29 +722,20 @@
                             ctx.rotate(-0.05);
                             ctx.fillRect(-35, -7, 70, 14);
                             ctx.restore();
-                        }
-
-                        if (themeStyle === 'filmstrip') {
+                        } else if (themeStyle === 'filmstrip') {
                             ctx.fillStyle = '#F59E0B';
                             ctx.font = 'bold 10px monospace';
                             ctx.textAlign = 'left';
-                            ctx.fillText(`◀ 0${i + 1}A  KODAK VELVET 400`, x + 4, y - 6);
-                        }
-
-                        if (themeStyle === 'sparkle') {
-                            ctx.font = '22px serif';
+                            ctx.fillText(`◀ 0${i + 1}A  KODAK VELVET 400`, x + 4, y - 5);
+                        } else if (themeStyle === 'sparkle') {
+                            ctx.font = '20px serif';
                             ctx.textAlign = 'left';
-                            ctx.fillText('✨', x + 8, y + 26);
-                            ctx.fillText('🎀', x + slotW - 32, y + 26);
-                        }
-
-                        if (stickerPack) {
-                            drawHebohStickers(ctx, x, y, slotW, slotH, stickerPack, i);
+                            ctx.fillText('✨', x + 8, y + 24);
+                            ctx.fillText('🎀', x + slotW - 30, y + 24);
                         }
                     } else {
                         ctx.fillStyle = isLightBg ? 'rgba(74, 4, 4, 0.08)' : 'rgba(0, 0, 0, 0.35)';
                         ctx.fillRect(x, y, slotW, slotH);
-
                         ctx.strokeStyle = isLightBg ? 'rgba(74, 4, 4, 0.25)' : 'rgba(212, 175, 55, 0.35)';
                         ctx.setLineDash([6, 6]);
                         ctx.strokeRect(x, y, slotW, slotH);
@@ -993,43 +745,26 @@
                         ctx.font = '600 14px sans-serif';
                         ctx.textAlign = 'center';
                         ctx.fillText(`POSE #${i + 1}`, x + slotW / 2, y + slotH / 2 + 5);
+                    }
 
-                        if (stickerPack) {
-                            drawHebohStickers(ctx, x, y, slotW, slotH, stickerPack, i);
-                        }
+                    if (stickerPack) {
+                        drawHebohStickers(ctx, x, y, slotW, slotH, stickerPack, i);
                     }
                 }
 
-                const footerStartY = canvas.height - footerH + 24;
+                const footerStartY = canvas.height - footerH + 22;
                 ctx.textAlign = 'center';
                 ctx.fillStyle = textColor;
-                ctx.font = 'bold 20px Georgia, serif';
-                ctx.fillText(
-                    themeStyle === 'magazine' ? 'COVER STAR EDITION' : 'VELVET BOOTH',
-                    canvas.width / 2,
-                    footerStartY + 12
-                );
+                ctx.font = 'bold 19px Georgia, serif';
+                ctx.fillText(themeStyle === 'magazine' ? 'COVER STAR EDITION' : 'VELVET BOOTH', canvas.width / 2, footerStartY + 12);
 
                 ctx.font = '12px sans-serif';
                 ctx.fillStyle = isLightBg ? '#6B0F1A' : 'rgba(243, 229, 171, 0.92)';
-                const subText = customCaption || new Date().toLocaleDateString('id-ID', {
-                    day: '2-digit', month: 'long', year: 'numeric'
-                });
-                ctx.fillText(subText, canvas.width / 2, footerStartY + 38);
-
-                if (themeStyle === 'magazine' || themeStyle === 'cinema') {
-                    ctx.fillStyle = textColor;
-                    const barStartX = canvas.width / 2 - 45;
-                    for (let bx = 0; bx < 90; bx += 4) {
-                        const bw = (bx % 8 === 0) ? 2 : 1;
-                        ctx.fillRect(barStartX + bx, footerStartY + 48, bw, 14);
-                    }
-                }
+                const subText = customCaption || new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+                ctx.fillText(subText, canvas.width / 2, footerStartY + 36);
             }
 
-            function sleep(ms) {
-                return new Promise(resolve => setTimeout(resolve, ms));
-            }
+            const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
             async function startPhotoboxSequence() {
                 if (isCapturing) return;
@@ -1049,7 +784,6 @@
 
                 const selectedOpt = stripLayoutSelect.options[stripLayoutSelect.selectedIndex];
                 const totalShots = parseInt(selectedOpt.dataset.slots || '4', 10);
-
                 renderStripCanvas();
 
                 for (let shot = 1; shot <= totalShots; shot++) {
@@ -1062,7 +796,6 @@
                     }
 
                     countdownOverlay.classList.add('hidden');
-
                     cameraFlash.classList.remove('opacity-0');
                     cameraFlash.classList.add('opacity-90');
                     setTimeout(() => {
@@ -1070,13 +803,10 @@
                         cameraFlash.classList.add('opacity-0');
                     }, 150);
 
-                    const frameImg = captureSingleShot(video, isMirrored);
-                    capturedFrames.push(frameImg);
+                    capturedFrames.push(captureSingleShot(video, isMirrored));
                     renderStripCanvas();
 
-                    if (shot < totalShots) {
-                        await sleep(700);
-                    }
+                    if (shot < totalShots) await sleep(650);
                 }
 
                 isCapturing = false;
@@ -1099,51 +829,32 @@
                 renderStripCanvas();
             });
 
-            stripLayoutSelect.addEventListener('change', () => {
-                const selectedOpt = stripLayoutSelect.options[stripLayoutSelect.selectedIndex];
-                const newMax = parseInt(selectedOpt.dataset.slots || '4', 10);
-                if (capturedFrames.length > newMax) {
-                    capturedFrames = capturedFrames.slice(0, newMax);
-                }
-                qrDownloadBox.classList.add('hidden');
-                resetSessionSaveFlag();
-                renderStripCanvas();
-            });
-            themeStyleSelect.addEventListener('change', () => {
-                qrDownloadBox.classList.add('hidden');
-                resetSessionSaveFlag();
-                renderStripCanvas();
-            });
-            stickerSelect.addEventListener('change', () => {
-                qrDownloadBox.classList.add('hidden');
-                resetSessionSaveFlag();
-                renderStripCanvas();
-            });
-            captionInput.addEventListener('input', () => {
-                qrDownloadBox.classList.add('hidden');
-                resetSessionSaveFlag();
-                renderStripCanvas();
+            [stripLayoutSelect, themeStyleSelect, stickerSelect, captionInput].forEach(el => {
+                el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', () => {
+                    if (el === stripLayoutSelect) {
+                        const newMax = parseInt(stripLayoutSelect.options[stripLayoutSelect.selectedIndex].dataset.slots || '4', 10);
+                        if (capturedFrames.length > newMax) capturedFrames = capturedFrames.slice(0, newMax);
+                    }
+                    qrDownloadBox.classList.add('hidden');
+                    resetSessionSaveFlag();
+                    renderStripCanvas();
+                });
             });
 
-            // Kompres canvas menjadi JPEG ringan agar penyimpanan & QR cepat
-            function getCompressedImageData(quality = 0.82, maxWidth = 820) {
+            function getCompressedImageData(quality = 0.72, maxWidth = 680) {
                 if (canvas.width <= maxWidth) {
                     return canvas.toDataURL('image/jpeg', quality);
                 }
-
                 const scale = maxWidth / canvas.width;
                 const smallCanvas = document.createElement('canvas');
                 smallCanvas.width = maxWidth;
                 smallCanvas.height = Math.round(canvas.height * scale);
-                const smallCtx = smallCanvas.getContext('2d');
-                smallCtx.drawImage(canvas, 0, 0, smallCanvas.width, smallCanvas.height);
+                smallCanvas.getContext('2d').drawImage(canvas, 0, 0, smallCanvas.width, smallCanvas.height);
                 return smallCanvas.toDataURL('image/jpeg', quality);
             }
 
             async function persistStripToGallery(sourceAction) {
                 if (hasSavedCurrentSession) return true;
-
-                const compressedData = getCompressedImageData(0.82, 820);
 
                 const response = await fetch("{{ route('photobox.store') }}", {
                     method: 'POST',
@@ -1153,7 +864,7 @@
                         'Accept': 'application/json'
                     },
                     body: JSON.stringify({
-                        image_data: compressedData,
+                        image_data: getCompressedImageData(0.72, 680),
                         frame_template_id: frameTemplateIdInput.value,
                         sticker_id: null,
                         title: titleInput.value.trim(),
@@ -1166,93 +877,50 @@
                 const result = await response.json();
                 if (response.ok && result.success) {
                     hasSavedCurrentSession = true;
-                    if (gallerySyncStatus) {
-                        gallerySyncStatus.textContent = '✓ Tersimpan ke Galeri.';
-                    }
+                    if (gallerySyncStatus) gallerySyncStatus.textContent = '✓ Tersimpan ke Galeri.';
                     return true;
                 }
-
                 throw new Error(result.message || 'Gagal menyimpan ke galeri.');
             }
 
-            function dataUrlToBlob(dataUrl) {
-                const parts = dataUrl.split(',');
-                const mimeMatch = parts[0].match(/:(.*?);/);
-                const mime = mimeMatch ? mimeMatch[1] : 'image/png';
-                const byteString = atob(parts[1]);
-                const arrayBuffer = new ArrayBuffer(byteString.length);
-                const uint8Array = new Uint8Array(arrayBuffer);
-                for (let i = 0; i < byteString.length; i++) {
-                    uint8Array[i] = byteString.charCodeAt(i);
-                }
-                return new Blob([arrayBuffer], { type: mime });
-            }
-
-            // 1. Download Langsung + Simpan ke Galeri
             btnDownloadLocal.addEventListener('click', async () => {
                 if (btnDownloadLocal.dataset.busy === '1') return;
                 btnDownloadLocal.dataset.busy = '1';
 
-                const dataUrl = canvas.toDataURL('image/png');
                 const fileName = `VelvetBooth_${Date.now()}.png`;
-                const blob = dataUrlToBlob(dataUrl);
-                const file = new File([blob], fileName, { type: 'image/png' });
+                canvas.toBlob(async (blob) => {
+                    if (blob) {
+                        const blobUrl = URL.createObjectURL(blob);
+                        const link = document.createElement('a');
+                        link.href = blobUrl;
+                        link.download = fileName;
+                        document.body.appendChild(link);
+                        link.click();
+                        link.remove();
+                        setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
+                    }
 
-                let shared = false;
-                const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
-                if (isIOS && navigator.canShare && navigator.canShare({ files: [file] })) {
                     try {
-                        await navigator.share({
-                            files: [file],
-                            title: 'Velvet Booth Strip'
-                        });
-                        shared = true;
-                    } catch (shareErr) {
-                        if (shareErr.name === 'AbortError') {
-                            btnDownloadLocal.dataset.busy = '0';
-                            return;
-                        }
+                        await persistStripToGallery('direct');
+                    } catch (err) {
+                        if (gallerySyncStatus) gallerySyncStatus.textContent = '⚠ ' + err.message;
+                    } finally {
+                        btnDownloadLocal.dataset.busy = '0';
                     }
-                }
-
-                if (!shared) {
-                    const blobUrl = URL.createObjectURL(blob);
-                    const link = document.createElement('a');
-                    link.href = blobUrl;
-                    link.download = fileName;
-                    document.body.appendChild(link);
-                    link.click();
-                    link.remove();
-                    setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
-                }
-
-                try {
-                    await persistStripToGallery('direct');
-                } catch (err) {
-                    if (gallerySyncStatus) {
-                        gallerySyncStatus.textContent = '⚠ ' + err.message;
-                    }
-                } finally {
-                    btnDownloadLocal.dataset.busy = '0';
-                }
+                }, 'image/png');
             });
 
-            // 2. QR Code Cepat + Simpan ke Galeri
             btnGenerateQr.addEventListener('click', async () => {
                 if (btnGenerateQr.disabled) return;
                 btnGenerateQr.disabled = true;
                 btnGenerateQr.innerHTML = '<span class="text-xl">⏳</span><span>Membuat QR...</span>';
 
                 try {
-                    const compressedData = getCompressedImageData(0.75, 720);
-
-                    // Simpan ke galeri secara paralel/cepat dan buat QR langsung
                     const savePromise = persistStripToGallery('qr').catch((err) => {
-                        if (gallerySyncStatus) {
-                            gallerySyncStatus.textContent = '⚠ ' + err.message;
-                        }
+                        if (gallerySyncStatus) gallerySyncStatus.textContent = '⚠ ' + err.message;
                     });
 
+                    let qrTargetUrl = "{{ route('gallery.index') }}";
                     @if (\Illuminate\Support\Facades\Route::has('photobox.qr.upload'))
                         const response = await Promise.race([
                             fetch("{{ route('photobox.qr.upload') }}", {
@@ -1262,27 +930,21 @@
                                     'X-CSRF-TOKEN': '{{ csrf_token() }}',
                                     'Accept': 'application/json'
                                 },
-                                body: JSON.stringify({
-                                    image_data: compressedData
-                                })
+                                body: JSON.stringify({ image_data: getCompressedImageData(0.68, 640) })
                             }),
-                            new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout QR')), 8000))
+                            new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout QR')), 6000))
                         ]);
-
                         const result = await response.json();
-                        if (!response.ok || !result.success || !result.download_url) {
-                            throw new Error('Gagal membuat QR Code');
+                        if (response.ok && result.success && result.download_url) {
+                            qrTargetUrl = result.download_url;
                         }
-                        const qrTargetUrl = result.download_url;
-                    @else
-                        const qrTargetUrl = "{{ route('gallery.index') }}";
                     @endif
 
                     qrContainer.innerHTML = '';
                     new QRCode(qrContainer, {
                         text: qrTargetUrl,
-                        width: 200,
-                        height: 200,
+                        width: 190,
+                        height: 190,
                         colorDark: "#240105",
                         colorLight: "#FFFFFF",
                         correctLevel: QRCode.CorrectLevel.L
@@ -1290,7 +952,6 @@
 
                     qrDownloadBox.classList.remove('hidden');
                     qrDownloadBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-
                     await savePromise;
                 } catch (err) {
                     alert('Gagal membuat QR Code: ' + err.message);
@@ -1300,9 +961,7 @@
                 }
             });
 
-            btnCloseQr.addEventListener('click', () => {
-                qrDownloadBox.classList.add('hidden');
-            });
+            btnCloseQr.addEventListener('click', () => qrDownloadBox.classList.add('hidden'));
 
             initCamera();
             renderStripCanvas();
