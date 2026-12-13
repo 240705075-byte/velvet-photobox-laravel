@@ -288,7 +288,7 @@
                         <canvas id="photobox-canvas" class="max-w-full h-auto rounded shadow-2xl"></canvas>
                     </div>
 
-                    <!-- HANYA 2 PILIHAN UTAMA: DOWNLOAD LANGSUNG & QR CODE (Keduanya otomatis masuk ke Galeri & Admin) -->
+                    <!-- HANYA 2 PILIHAN UTAMA: DOWNLOAD LANGSUNG & QR CODE -->
                     <div id="action-buttons" class="hidden w-full mt-5">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <button type="button" id="btn-download-local"
@@ -304,7 +304,7 @@
                             </button>
                         </div>
                         <p id="gallery-sync-status" class="mt-2.5 text-[11px] text-center text-[#F3E5AB]/80">
-                            Otomatis tersimpan ke Galeri & Galeri Admin saat diunduh atau dibuatkan QR.
+                            Otomatis tersimpan ke Galeri saat diunduh atau dibuatkan QR.
                         </p>
                     </div>
 
@@ -315,7 +315,7 @@
                             <button type="button" id="btn-close-qr" class="text-xs text-[#F3E5AB]/70 hover:text-white">✕ Tutup</button>
                         </div>
                         <p class="text-xs text-[#FAF6F0]/80 mb-4">
-                            Arahkan kamera HP kamu ke QR Code di bawah ini untuk langsung mengunduh strip foto!
+                            Arahkan kamera HP kamu ke QR Code di bawah ini untuk langsung mengunduh strip foto.
                         </p>
                         <div class="inline-block bg-white p-3.5 rounded-xl shadow-inner">
                             <div id="qrcode-container"></div>
@@ -399,7 +399,7 @@
             function resetSessionSaveFlag() {
                 hasSavedCurrentSession = false;
                 if (gallerySyncStatus) {
-                    gallerySyncStatus.textContent = 'Otomatis tersimpan ke Galeri & Galeri Admin saat diunduh atau dibuatkan QR.';
+                    gallerySyncStatus.textContent = 'Otomatis tersimpan ke Galeri saat diunduh atau dibuatkan QR.';
                 }
             }
 
@@ -1150,7 +1150,7 @@
                 if (response.ok && result.success) {
                     hasSavedCurrentSession = true;
                     if (gallerySyncStatus) {
-                        gallerySyncStatus.textContent = '✓ Tersimpan ke Galeri & Galeri Admin.';
+                        gallerySyncStatus.textContent = '✓ Tersimpan ke Galeri.';
                     }
                     return true;
                 }
@@ -1158,7 +1158,7 @@
                 throw new Error(result.message || 'Gagal menyimpan ke galeri.');
             }
 
-            // 1. Download Langsung + Otomatis Masuk ke Galeri & Galeri Admin
+            // 1. Download Langsung + Simpan ke Galeri
             btnDownloadLocal.addEventListener('click', async () => {
                 const dataUrl = canvas.toDataURL('image/png');
                 const link = document.createElement('a');
@@ -1173,7 +1173,7 @@
                 }
             });
 
-            // 2. QR Code + Otomatis Masuk ke Galeri & Galeri Admin
+            // 2. QR Code + Simpan ke Galeri
             btnGenerateQr.addEventListener('click', async () => {
                 btnGenerateQr.disabled = true;
                 btnGenerateQr.innerHTML = '<span class="text-xl">⏳</span><span>Membuat QR...</span>';
