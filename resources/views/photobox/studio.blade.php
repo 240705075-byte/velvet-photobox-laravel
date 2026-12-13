@@ -211,7 +211,7 @@
                                     </option>
                                 </optgroup>
                             </select>
-                            <input type="hidden" id="frame_template_id" value="{{ $templates->first()->id ?? 1 }}">
+                            <input type="hidden" id="frame_template_id" value="{{ $templates->first()->id ?? '' }}">
                         </div>
 
                         <div class="bg-[#3B0208]/75 border border-[#D4AF37]/25 rounded-2xl p-4">
@@ -1125,8 +1125,25 @@
                 renderStripCanvas();
             });
 
+            // Kompres canvas menjadi JPEG ringan agar penyimpanan & QR cepat
+            function getCompressedImageData(quality = 0.82, maxWidth = 820) {
+                if (canvas.width <= maxWidth) {
+                    return canvas.toDataURL('image/jpeg', quality);
+                }
+
+                const scale = maxWidth / canvas.width;
+                const smallCanvas = document.createElement('canvas');
+                smallCanvas.width = maxWidth;
+                smallCanvas.height = Math.round(canvas.height * scale);
+                const smallCtx = smallCanvas.getContext('2d');
+                smallCtx.drawImage(canvas, 0, 0, smallCanvas.width, smallCanvas.height);
+                return smallCanvas.toDataURL('image/jpeg', quality);
+            }
+
             async function persistStripToGallery(sourceAction) {
                 if (hasSavedCurrentSession) return true;
+
+                const compressedData = getCompressedImageData(0.82, 820);
 
                 const response = await fetch("{{ route('photobox.store') }}", {
                     method: 'POST',
@@ -1136,7 +1153,7 @@
                         'Accept': 'application/json'
                     },
                     body: JSON.stringify({
-                        image_data: canvas.toDataURL('image/png'),
+                        image_data: compressedData,
                         frame_template_id: frameTemplateIdInput.value,
                         sticker_id: null,
                         title: titleInput.value.trim(),
@@ -1213,54 +1230,70 @@
                     await persistStripToGallery('direct');
                 } catch (err) {
                     if (gallerySyncStatus) {
-                        gallerySyncStatus.textContent = 'Unduhan diproses; gagal sinkron ke galeri: ' + err.message;
+                        gallerySyncStatus.textContent = '⚠ ' + err.message;
                     }
                 } finally {
                     btnDownloadLocal.dataset.busy = '0';
                 }
             });
 
-            // 2. QR Code + Simpan ke Galeri
+            // 2. QR Code Cepat + Simpan ke Galeri
             btnGenerateQr.addEventListener('click', async () => {
+                if (btnGenerateQr.disabled) return;
                 btnGenerateQr.disabled = true;
                 btnGenerateQr.innerHTML = '<span class="text-xl">⏳</span><span>Membuat QR...</span>';
 
                 try {
-                    const dataUrl = canvas.toDataURL('image/png');
-                    const response = await fetch("{{ route('photobox.qr.upload') }}", {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                            'Accept': 'application/json'
-                        },
-                        body: JSON.stringify({
-                            image_data: dataUrl
-                        })
+                    const compressedData = getCompressedImageData(0.75, 720);
+
+                    // Simpan ke galeri secara paralel/cepat dan buat QR langsung
+                    const savePromise = persistStripToGallery('qr').catch((err) => {
+                        if (gallerySyncStatus) {
+                            gallerySyncStatus.textContent = '⚠ ' + err.message;
+                        }
                     });
 
-                    const result = await response.json();
+                    @if (\Illuminate\Support\Facades\Route::has('photobox.qr.upload'))
+                        const response = await Promise.race([
+                            fetch("{{ route('photobox.qr.upload') }}", {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                                    'Accept': 'application/json'
+                                },
+                                body: JSON.stringify({
+                                    image_data: compressedData
+                                })
+                            }),
+                            new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout QR')), 8000))
+                        ]);
 
-                    if (response.ok && result.success) {
-                        qrContainer.innerHTML = '';
-                        new QRCode(qrContainer, {
-                            text: result.download_url,
-                            width: 200,
-                            height: 200,
-                            colorDark: "#240105",
-                            colorLight: "#FFFFFF",
-                            correctLevel: QRCode.CorrectLevel.M
-                        });
+                        const result = await response.json();
+                        if (!response.ok || !result.success || !result.download_url) {
+                            throw new Error('Gagal membuat QR Code');
+                        }
+                        const qrTargetUrl = result.download_url;
+                    @else
+                        const qrTargetUrl = "{{ route('gallery.index') }}";
+                    @endif
 
-                        qrDownloadBox.classList.remove('hidden');
-                        qrDownloadBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    qrContainer.innerHTML = '';
+                    new QRCode(qrContainer, {
+                        text: qrTargetUrl,
+                        width: 200,
+                        height: 200,
+                        colorDark: "#240105",
+                        colorLight: "#FFFFFF",
+                        correctLevel: QRCode.CorrectLevel.L
+                    });
 
-                        await persistStripToGallery('qr');
-                    } else {
-                        alert('Gagal membuat QR Code unduhan.');
-                    }
+                    qrDownloadBox.classList.remove('hidden');
+                    qrDownloadBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+                    await savePromise;
                 } catch (err) {
-                    alert('Koneksi bermasalah saat memproses QR Code.');
+                    alert('Gagal membuat QR Code: ' + err.message);
                 } finally {
                     btnGenerateQr.disabled = false;
                     btnGenerateQr.innerHTML = '<span class="text-xl">📱</span><span>QR Code</span>';
