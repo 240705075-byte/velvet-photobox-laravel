@@ -910,33 +910,45 @@
                 }, 'image/png');
             });
 
-            btnGenerateQr.addEventListener('click', async () => {
+           btnGenerateQr.addEventListener('click', async () => {
                 if (btnGenerateQr.disabled) return;
                 btnGenerateQr.disabled = true;
                 btnGenerateQr.innerHTML = '<span class="text-xl">⏳</span><span>Membuat QR...</span>';
+
+                let qrTargetUrl = "{{ route('gallery.index') }}";
 
                 try {
                     const savePromise = persistStripToGallery('qr').catch((err) => {
                         if (gallerySyncStatus) gallerySyncStatus.textContent = '⚠ ' + err.message;
                     });
 
-                    let qrTargetUrl = "{{ route('gallery.index') }}";
                     @if (\Illuminate\Support\Facades\Route::has('photobox.qr.upload'))
-                        const response = await Promise.race([
-                            fetch("{{ route('photobox.qr.upload') }}", {
+                        const controller = new AbortController();
+                        const timerId = setTimeout(() => controller.abort(), 12000);
+
+                        try {
+                            const response = await fetch("{{ route('photobox.qr.upload') }}", {
                                 method: 'POST',
+                                signal: controller.signal,
                                 headers: {
                                     'Content-Type': 'application/json',
                                     'X-CSRF-TOKEN': '{{ csrf_token() }}',
                                     'Accept': 'application/json'
                                 },
-                                body: JSON.stringify({ image_data: getCompressedImageData(0.68, 640) })
-                            }),
-                            new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout QR')), 6000))
-                        ]);
-                        const result = await response.json();
-                        if (response.ok && result.success && result.download_url) {
-                            qrTargetUrl = result.download_url;
+                                body: JSON.stringify({
+                                    image_data: getCompressedImageData(0.6, 480)
+                                })
+                            });
+
+                            const result = await response.json();
+                            if (response.ok && result.success && result.download_url) {
+                                qrTargetUrl = result.download_url;
+                            }
+                        } catch (uploadErr) {
+                            // Jika upload QR lambat/timeout, tetap gunakan URL galeri agar QR tetap muncul
+                            console.warn('QR upload fallback ke galeri:', uploadErr.message);
+                        } finally {
+                            clearTimeout(timerId);
                         }
                     @endif
 
@@ -953,8 +965,6 @@
                     qrDownloadBox.classList.remove('hidden');
                     qrDownloadBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
                     await savePromise;
-                } catch (err) {
-                    alert('Gagal membuat QR Code: ' + err.message);
                 } finally {
                     btnGenerateQr.disabled = false;
                     btnGenerateQr.innerHTML = '<span class="text-xl">📱</span><span>QR Code</span>';
