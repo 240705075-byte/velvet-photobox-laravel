@@ -1,4 +1,7 @@
 <x-app-layout>
+    <!-- Library QRCode.js via CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
     <div class="min-h-screen bg-[#240105] text-[#FAF6F0] py-8 px-4 sm:px-6 lg:px-8 flex flex-col justify-between">
         <div class="max-w-7xl mx-auto w-full">
             <!-- Header Studio -->
@@ -16,25 +19,23 @@
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                <!-- KOLOM KIRI: KAMERA, TOMBOL AKSI LANGSUNG, & KONTROL (7 Kolom) -->
-                <div class="lg:col-span-7 space-y-5">
+                <!-- KOLOM KIRI: KAMERA, TOMBOL BESAR MENCOLOK, & KONTROL (7 Kolom) -->
+                <div class="lg:col-span-7 space-y-6">
                     <!-- Kotak Kamera dengan Rasio Tetap 4:3 Anti-Gepeng -->
-                    <div class="relative w-full aspect-[4/3] bg-[#160002] rounded-2xl overflow-hidden border-2 border-[#D4AF37]/40 shadow-2xl">
-                        <!-- Video Asli -->
+                    <div class="relative w-full aspect-[4/3] bg-[#160002] rounded-2xl overflow-hidden border-2 border-[#D4AF37]/50 shadow-2xl">
                         <video id="webcam" autoplay playsinline muted
                                class="w-full h-full object-cover transform -scale-x-100 transition-all duration-200"></video>
 
-                        <!-- Canvas Live Khusus Efek Kaca Cembung (Bulat Jalan) -->
-                        <canvas id="fisheye-live-canvas"
-                                class="hidden absolute inset-0 w-full h-full object-cover z-10"></canvas>
+                        <canvas id="fx-live-canvas"
+                                class="hidden absolute inset-0 w-full h-full object-cover z-10 pointer-events-none"></canvas>
 
                         <!-- Overlay Hitungan Mundur -->
                         <div id="countdown-overlay"
-                             class="hidden absolute inset-0 bg-black/50 backdrop-blur-[2px] flex flex-col items-center justify-center z-30">
+                             class="hidden absolute inset-0 bg-black/55 backdrop-blur-[2px] flex flex-col items-center justify-center z-30">
                             <span id="countdown-number"
-                                  class="text-7xl sm:text-8xl font-serif font-bold text-[#D4AF37] drop-shadow-lg animate-pulse">3</span>
+                                  class="text-8xl sm:text-9xl font-serif font-bold text-[#D4AF37] drop-shadow-lg animate-pulse">3</span>
                             <span id="shot-indicator"
-                                  class="mt-3 text-xs uppercase tracking-[0.2em] text-[#FAF6F0]/90 bg-[#4A0404]/80 px-4 py-1.5 rounded-full border border-[#D4AF37]/30">
+                                  class="mt-3 text-xs sm:text-sm uppercase tracking-[0.2em] text-[#FAF6F0] bg-[#4A0404]/90 px-5 py-2 rounded-full border border-[#D4AF37]/50">
                                 Pose 1 dari 4
                             </span>
                         </div>
@@ -62,71 +63,100 @@
                         </div>
                     </div>
 
-                    <!-- TOMBOL AKSI TEPAT DI BAWAH KAMERA: MULAI SESI ATAU PILIH DARI GALERI -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <!-- DUA TOMBOL AKSI SUPER BESAR & MENCOLOK TEPAT DI BAWAH KAMERA -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <button type="button" id="btn-start-capture"
-                                class="py-3.5 px-5 rounded-2xl font-bold text-xs sm:text-sm uppercase tracking-wider bg-gradient-to-r from-[#D4AF37] via-[#F3E5AB] to-[#D4AF37] text-[#240105] shadow-lg hover:brightness-110 active:scale-[0.99] transition flex items-center justify-center gap-2">
-                            📸 Mulai Sesi Photobox
+                                class="py-5 px-6 rounded-2xl font-extrabold text-sm sm:text-base uppercase tracking-wider bg-gradient-to-r from-[#D4AF37] via-[#FFF0B3] to-[#D4AF37] text-[#240105] border-2 border-[#FFF0B3] shadow-[0_0_25px_rgba(212,175,55,0.45)] hover:shadow-[0_0_35px_rgba(212,175,55,0.75)] hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-3">
+                            <span class="text-2xl">📸</span>
+                            <span>Mulai Sesi Photobox</span>
                         </button>
 
                         <button type="button" id="btn-upload-gallery"
-                                class="py-3.5 px-5 rounded-2xl font-bold text-xs sm:text-sm uppercase tracking-wider bg-[#4A0404] hover:bg-[#6B0F1A] text-[#F3E5AB] border border-[#D4AF37]/50 shadow-lg active:scale-[0.99] transition flex items-center justify-center gap-2">
-                            🖼️ Pilih Foto dari Galeri
+                                class="py-5 px-6 rounded-2xl font-extrabold text-sm sm:text-base uppercase tracking-wider bg-gradient-to-r from-[#6B0F1A] via-[#8E1626] to-[#6B0F1A] text-[#FAF6F0] border-2 border-[#D4AF37] shadow-[0_0_20px_rgba(142,22,38,0.55)] hover:brightness-110 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-3">
+                            <span class="text-2xl">🖼️</span>
+                            <span>Pilih Foto dari Galeri</span>
                         </button>
                         <input type="file" id="gallery-file-input" accept="image/*" multiple class="hidden">
                     </div>
 
                     <div id="reset-bar" class="hidden">
                         <button type="button" id="btn-reset-photos"
-                                class="w-full py-2.5 px-4 rounded-xl font-semibold text-xs uppercase tracking-wider border border-[#D4AF37]/40 text-[#F3E5AB] hover:bg-[#4A0404] transition">
+                                class="w-full py-3 px-4 rounded-xl font-bold text-xs uppercase tracking-wider border border-[#D4AF37]/50 bg-[#3B0208] text-[#F3E5AB] hover:bg-[#6B0F1A] transition">
                             ↺ Reset / Hapus Semua Jepretan
                         </button>
                     </div>
 
-                    <!-- Pilihan 8 Filter Real-Time -->
-                    <div class="bg-[#3B0208]/70 border border-[#D4AF37]/20 rounded-2xl p-4">
-                        <label class="block text-xs uppercase tracking-widest text-[#D4AF37] font-semibold mb-3">
-                            1. Pilih Efek Lensa & Filter
-                        </label>
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="filter-buttons">
+                    <!-- Pilihan 14 Filter Warna, Cahaya & Efek Karakter -->
+                    <div class="bg-[#3B0208]/75 border border-[#D4AF37]/25 rounded-2xl p-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <label class="block text-xs uppercase tracking-widest text-[#D4AF37] font-semibold">
+                                1. Pilih Filter Cahaya, Lensa & Karakter
+                            </label>
+                            <span class="text-[11px] text-[#F3E5AB]/70">14 Efek Tersedia</span>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="filter-buttons">
                             <button type="button" data-filter="none"
-                                    class="filter-btn active py-2.5 px-3 rounded-xl text-xs font-semibold border border-[#D4AF37] bg-[#D4AF37] text-[#240105] transition">
+                                    class="filter-btn active py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37] bg-[#D4AF37] text-[#240105] transition">
                                 Normal
                             </button>
-                            <button type="button" data-filter="fisheye"
-                                    class="filter-btn py-2.5 px-3 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/60 text-[#FAF6F0] hover:border-[#D4AF37] transition">
-                                🔮 Kaca Cembung
-                            </button>
                             <button type="button" data-filter="glowing"
-                                    class="filter-btn py-2.5 px-3 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/60 text-[#FAF6F0] hover:border-[#D4AF37] transition">
+                                    class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/70 text-[#FAF6F0] hover:border-[#D4AF37] transition">
                                 ✨ Soft Glowing
                             </button>
+                            <button type="button" data-filter="bright"
+                                    class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/70 text-[#FAF6F0] hover:border-[#D4AF37] transition">
+                                ☀️ Cerah / Bright
+                            </button>
+                            <button type="button" data-filter="natural"
+                                    class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/70 text-[#FAF6F0] hover:border-[#D4AF37] transition">
+                                🌿 Natural Fresh
+                            </button>
+                            <button type="button" data-filter="fisheye"
+                                    class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/70 text-[#FAF6F0] hover:border-[#D4AF37] transition">
+                                🔮 Kaca Cembung
+                            </button>
+                            <button type="button" data-filter="cat"
+                                    class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/70 text-[#FAF6F0] hover:border-[#D4AF37] transition">
+                                🐱 Karakter Kucing
+                            </button>
+                            <button type="button" data-filter="bunny"
+                                    class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/70 text-[#FAF6F0] hover:border-[#D4AF37] transition">
+                                🐰 Karakter Kelinci
+                            </button>
+                            <button type="button" data-filter="crown"
+                                    class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/70 text-[#FAF6F0] hover:border-[#D4AF37] transition">
+                                👑 Karakter Royal
+                            </button>
                             <button type="button" data-filter="vintage"
-                                    class="filter-btn py-2.5 px-3 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/60 text-[#FAF6F0] hover:border-[#D4AF37] transition">
+                                    class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/70 text-[#FAF6F0] hover:border-[#D4AF37] transition">
                                 🎞️ Velvet Warm
                             </button>
-                            <button type="button" data-filter="bw"
-                                    class="filter-btn py-2.5 px-3 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/60 text-[#FAF6F0] hover:border-[#D4AF37] transition">
-                                🖤 Classic Noir
-                            </button>
                             <button type="button" data-filter="rose"
-                                    class="filter-btn py-2.5 px-3 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/60 text-[#FAF6F0] hover:border-[#D4AF37] transition">
+                                    class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/70 text-[#FAF6F0] hover:border-[#D4AF37] transition">
                                 🌸 Rosé Blush
                             </button>
+                            <button type="button" data-filter="sunset"
+                                    class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/70 text-[#FAF6F0] hover:border-[#D4AF37] transition">
+                                🌅 Golden Sunset
+                            </button>
                             <button type="button" data-filter="cool"
-                                    class="filter-btn py-2.5 px-3 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/60 text-[#FAF6F0] hover:border-[#D4AF37] transition">
+                                    class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/70 text-[#FAF6F0] hover:border-[#D4AF37] transition">
                                 ❄️ Cyber Cool
                             </button>
                             <button type="button" data-filter="retro90"
-                                    class="filter-btn py-2.5 px-3 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/60 text-[#FAF6F0] hover:border-[#D4AF37] transition">
+                                    class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/70 text-[#FAF6F0] hover:border-[#D4AF37] transition">
                                 📼 Retro 90s
+                            </button>
+                            <button type="button" data-filter="bw"
+                                    class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/70 text-[#FAF6F0] hover:border-[#D4AF37] transition">
+                                🖤 Classic Noir
                             </button>
                         </div>
                     </div>
 
-                    <!-- Pilihan Jumlah Strip, Warna Strip, Gaya Cetakan, & Stiker -->
+                    <!-- Pilihan Jumlah Strip, Warna Strip, Gaya Cetakan Aesthetic -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div class="bg-[#3B0208]/70 border border-[#D4AF37]/20 rounded-2xl p-4">
+                        <div class="bg-[#3B0208]/75 border border-[#D4AF37]/25 rounded-2xl p-4">
                             <label for="strip_layout_select" class="block text-xs uppercase tracking-widest text-[#D4AF37] font-semibold mb-2">
                                 2. Jumlah Foto & Warna Strip
                             </label>
@@ -141,58 +171,62 @@
                                 <option value="8" data-slots="8" data-bg="#4A0404" data-text="#F3E5AB">
                                     8 Foto (4 Kiri, 4 Kanan • Royal Maroon)
                                 </option>
-                                <option value="8-obsidian" data-slots="8" data-bg="#140709" data-text="#D4AF37">
+                                <option value="8-obsidian" data-slots="8" data-bg="#120608" data-text="#D4AF37">
                                     8 Foto (4 Kiri, 4 Kanan • Obsidian Gold)
                                 </option>
                                 <option value="8-cream" data-slots="8" data-bg="#FAF6F0" data-text="#4A0404">
                                     8 Foto (4 Kiri, 4 Kanan • Champagne Cream)
                                 </option>
-                                <option value="4-blush" data-slots="4" data-bg="#5C1324" data-text="#FADADD">
-                                    4 Foto (1 Kolom • Rose Velvet)
+                                <option value="8-blush" data-slots="8" data-bg="#631427" data-text="#FFD6E0">
+                                    8 Foto (4 Kiri, 4 Kanan • Rose Velvet)
+                                </option>
+                                <option value="4-emerald" data-slots="4" data-bg="#0A2E26" data-text="#F3E5AB">
+                                    4 Foto (1 Kolom • Emerald Gold)
+                                </option>
+                                <option value="4-midnight" data-slots="4" data-bg="#0F172A" data-text="#93C5FD">
+                                    4 Foto (1 Kolom • Midnight Blue)
                                 </option>
                             </select>
-                            <!-- Hidden ID template untuk dikirim ke controller -->
                             <input type="hidden" id="frame_template_id" value="{{ $templates->first()->id ?? 1 }}">
                         </div>
 
-                        <div class="bg-[#3B0208]/70 border border-[#D4AF37]/20 rounded-2xl p-4">
+                        <div class="bg-[#3B0208]/75 border border-[#D4AF37]/25 rounded-2xl p-4">
                             <label for="frame_theme_style" class="block text-xs uppercase tracking-widest text-[#D4AF37] font-semibold mb-2">
-                                3. Gaya Cetakan Strip
+                                3. Gaya Cetakan Aesthetic (10 Tema)
                             </label>
                             <select id="frame_theme_style"
                                     class="w-full rounded-xl bg-[#240105] border border-[#D4AF37]/40 text-[#FAF6F0] text-sm px-3 py-2.5 focus:border-[#D4AF37] focus:ring-[#D4AF37]">
                                 <option value="luxury">👑 Royal Gold Frame</option>
                                 <option value="filmstrip">🎞️ Vintage Film Strip 35mm</option>
                                 <option value="polaroid">🤍 Classic White Polaroid</option>
-                                <option value="sparkle">✨ Starlight & Ribbon</option>
                                 <option value="magazine">📰 Velvet Magazine Cover</option>
+                                <option value="loveletter">💌 Coquette Love Letter</option>
+                                <option value="disco">🪩 Disco Y2K Neon Glow</option>
+                                <option value="botanical">🌿 Botanical Floral Gold</option>
+                                <option value="cinema">🎟️ VIP Cinema Premiere Ticket</option>
+                                <option value="checker">♟️ Retro Aesthetic Checkerboard</option>
+                                <option value="sparkle">✨ Starlight & Ribbon Luxury</option>
                             </select>
                         </div>
                     </div>
 
-                    <!-- Stiker & Judul -->
-                    <div class="bg-[#3B0208]/70 border border-[#D4AF37]/20 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <!-- Paket Stiker Heboh & Judul -->
+                    <div class="bg-[#3B0208]/75 border border-[#D4AF37]/25 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
                             <label for="sticker_select" class="block text-xs uppercase tracking-widest text-[#D4AF37] font-semibold mb-2">
-                                4. Pilih Stiker Strip
+                                4. Paket Stiker Heboh
                             </label>
                             <select id="sticker_select"
                                     class="w-full rounded-xl bg-[#240105] border border-[#D4AF37]/40 text-[#FAF6F0] text-sm px-3 py-2.5 focus:border-[#D4AF37] focus:ring-[#D4AF37]">
-                                <option value="" data-emoji="">Tanpa Stiker</option>
-                                <option value="✨" data-emoji="✨">✨ Gold Sparkles</option>
-                                <option value="❤️" data-emoji="❤️">❤️ Velvet Hearts</option>
-                                <option value="🎀" data-emoji="🎀">🎀 Coquette Ribbon</option>
-                                <option value="👑" data-emoji="👑">👑 Royal Crown</option>
-                                <option value="🦋" data-emoji="🦋">🦋 Aesthetic Butterfly</option>
-                                <option value="🧸" data-emoji="🧸">🧸 Cute Teddy</option>
-                                <option value="🍒" data-emoji="🍒">🍒 Sweet Cherry</option>
-                                @foreach($stickers as $sticker)
-                                    @if(!empty($sticker->icon))
-                                        <option value="{{ $sticker->id }}" data-db-id="{{ $sticker->id }}" data-emoji="{{ $sticker->icon }}">
-                                            {{ $sticker->icon }} {{ $sticker->name }}
-                                        </option>
-                                    @endif
-                                @endforeach
+                                <option value="">Tanpa Stiker</option>
+                                <option value="party">🎉 Party Heboh (Full Confetti)</option>
+                                <option value="coquette">🎀 Coquette & Love (Pita + Hati)</option>
+                                <option value="royal">👑 Royal Luxury (Mahkota + Permata)</option>
+                                <option value="sparkle">✨ Starlight & Moon (Bintang Ramai)</option>
+                                <option value="garden">🦋 Butterfly & Flowers (Taman Kupu)</option>
+                                <option value="sweet">🍓 Sweet & Yummy (Buah + Permen)</option>
+                                <option value="y2k">🪩 Y2K Pop & Cyber (Kilat + Musik)</option>
+                                <option value="cute">🧸 Cute Plushie & Pets (Boneka Imut)</option>
                             </select>
                         </div>
 
@@ -214,28 +248,55 @@
                     </div>
                 </div>
 
-                <!-- KOLOM KANAN: PRATINJAU HASIL STRIP CANVAS (5 Kolom) -->
-                <div class="lg:col-span-5 bg-[#3B0208]/60 border border-[#D4AF37]/25 rounded-2xl p-6 flex flex-col items-center">
+                <!-- KOLOM KANAN: PRATINJAU HASIL STRIP CANVAS & PILIHAN DOWNLOAD / SCAN QR (5 Kolom) -->
+                <div class="lg:col-span-5 bg-[#3B0208]/65 border border-[#D4AF37]/25 rounded-2xl p-6 flex flex-col items-center">
                     <div class="w-full flex items-center justify-between mb-4">
                         <span class="text-xs uppercase tracking-widest text-[#D4AF37] font-semibold">Live Strip Preview</span>
                         <span id="progress-text" class="text-xs text-[#F3E5AB]/80">0 / 4 Foto</span>
                     </div>
 
                     <!-- Canvas Hasil Cetakan Strip -->
-                    <div class="w-full flex justify-center bg-[#160002]/80 p-4 rounded-xl border border-[#D4AF37]/15 overflow-auto max-h-[680px]">
+                    <div class="w-full flex justify-center bg-[#160002]/85 p-4 rounded-xl border border-[#D4AF37]/20 overflow-auto max-h-[650px]">
                         <canvas id="photobox-canvas" class="max-w-full h-auto rounded shadow-2xl"></canvas>
                     </div>
 
-                    <!-- Tombol Simpan ke Galeri & Download Lokal -->
+                    <!-- 3 PILIHAN AKHIR: SIMPAN GALERI, DOWNLOAD LANGSUNG, ATAU SCAN QR CODE KE HP -->
                     <div id="action-buttons" class="hidden w-full mt-5 space-y-3">
                         <button type="button" id="btn-save-gallery"
-                                class="w-full py-3.5 px-5 rounded-xl font-bold text-xs uppercase tracking-widest bg-[#D4AF37] text-[#240105] hover:bg-[#F3E5AB] shadow-lg transition">
+                                class="w-full py-4 px-5 rounded-xl font-bold text-xs sm:text-sm uppercase tracking-widest bg-gradient-to-r from-[#D4AF37] via-[#F3E5AB] to-[#D4AF37] text-[#240105] hover:brightness-110 shadow-lg transition">
                             ✨ Simpan ke Galeri Velvet
                         </button>
-                        <button type="button" id="btn-download-local"
-                                class="w-full py-3 px-5 rounded-xl font-semibold text-xs uppercase tracking-wider border border-[#D4AF37]/40 text-[#F3E5AB] hover:bg-[#4A0404] transition">
-                            ⬇️ Unduh Langsung ke Perangkat
-                        </button>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <button type="button" id="btn-download-local"
+                                    class="py-3.5 px-4 rounded-xl font-bold text-xs uppercase tracking-wider border border-[#D4AF37]/60 bg-[#240105] text-[#F3E5AB] hover:bg-[#4A0404] transition flex items-center justify-center gap-2">
+                                <span>⬇️</span>
+                                <span>Download Langsung</span>
+                            </button>
+
+                            <button type="button" id="btn-generate-qr"
+                                    class="py-3.5 px-4 rounded-xl font-bold text-xs uppercase tracking-wider border border-[#D4AF37] bg-[#6B0F1A] text-[#FAF6F0] hover:bg-[#8E1626] shadow transition flex items-center justify-center gap-2">
+                                <span>📱</span>
+                                <span>Scan QR ke HP</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- KOTAK QR CODE DOWNLOAD (Muncul saat tombol Scan QR diklik) -->
+                    <div id="qr-download-box" class="hidden w-full mt-5 bg-[#240105] border-2 border-[#D4AF37] rounded-2xl p-5 text-center shadow-2xl">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-[11px] uppercase tracking-widest text-[#D4AF37] font-bold">Scan Barcode Download</span>
+                            <button type="button" id="btn-close-qr" class="text-xs text-[#F3E5AB]/70 hover:text-white">✕ Tutup</button>
+                        </div>
+                        <p class="text-xs text-[#FAF6F0]/80 mb-4">
+                            Arahkan kamera HP kamu ke QR Code di bawah ini untuk langsung mengunduh strip foto!
+                        </p>
+                        <div class="inline-block bg-white p-3.5 rounded-xl shadow-inner">
+                            <div id="qrcode-container"></div>
+                        </div>
+                        <p id="qr-status-text" class="mt-3 text-[11px] text-[#F3E5AB]/75">
+                            Siap di-scan dengan kamera HP Android / iPhone
+                        </p>
                     </div>
                 </div>
             </div>
@@ -243,7 +304,7 @@
 
         <!-- FOOTER COPYRIGHT -->
         <footer class="max-w-7xl mx-auto w-full mt-12 pt-6 border-t border-[#D4AF37]/20 text-center">
-            <p class="text-xs tracking-wider text-[#F3E5AB]/70">
+            <p class="text-xs tracking-wider text-[#F3E5AB]/75">
                 &copy; 2026 <span class="text-[#D4AF37] font-semibold">Velvet Maroon Studio</span> • Created by <span class="text-[#FAF6F0] font-semibold">Muhammad Naufal</span>
             </p>
         </footer>
@@ -252,8 +313,8 @@
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const video = document.getElementById('webcam');
-            const fisheyeLiveCanvas = document.getElementById('fisheye-live-canvas');
-            const fisheyeLiveCtx = fisheyeLiveCanvas.getContext('2d');
+            const fxLiveCanvas = document.getElementById('fx-live-canvas');
+            const fxLiveCtx = fxLiveCanvas.getContext('2d');
 
             const canvas = document.getElementById('photobox-canvas');
             const ctx = canvas.getContext('2d');
@@ -267,6 +328,10 @@
             const btnSwitchCamera = document.getElementById('btn-switch-camera');
             const btnSaveGallery = document.getElementById('btn-save-gallery');
             const btnDownloadLocal = document.getElementById('btn-download-local');
+            const btnGenerateQr = document.getElementById('btn-generate-qr');
+            const qrDownloadBox = document.getElementById('qr-download-box');
+            const btnCloseQr = document.getElementById('btn-close-qr');
+            const qrContainer = document.getElementById('qrcode-container');
             const actionButtons = document.getElementById('action-buttons');
 
             const countdownOverlay = document.getElementById('countdown-overlay');
@@ -288,12 +353,22 @@
             let activeFilter = 'none';
             let capturedFrames = [];
             let isCapturing = false;
-            let fisheyeAnimFrame = null;
+            let liveFxAnimFrame = null;
 
             const tempBuffer = document.createElement('canvas');
             const tempBufferCtx = tempBuffer.getContext('2d', { willReadFrequently: true });
 
-            // Sinkronisasi tampilan mirror pada video
+            const STICKER_PACKS = {
+                party: ['🎉', '🥳', '🎊', '🎈', '✨', '🪩', '💥', '🥂'],
+                coquette: ['🎀', '💖', '🩷', '🦢', '💌', '🌸', '✨', '🫧'],
+                royal: ['👑', '💎', '⚜️', '✨', '🏆', '💫', '🌹', '🥂'],
+                sparkle: ['✨', '🌟', '💫', '🌙', '⭐', '☄️', '🪄', '💎'],
+                garden: ['🦋', '🌺', '🌷', '🌼', '🍀', '🐝', '🌿', '🌸'],
+                sweet: ['🍓', '🍒', '🧁', '🍭', '🍩', '🍑', '🍰', '🍬'],
+                y2k: ['🪩', '⚡', '🎧', '💿', '🔥', '👾', '🌈', '⭐'],
+                cute: ['🧸', '🐱', '🐰', '🐾', '🍭', '💕', '🐣', '🌟']
+            };
+
             function applyVideoMirrorStyle() {
                 if (isMirrored) {
                     video.classList.add('-scale-x-100');
@@ -315,7 +390,6 @@
                 applyVideoMirrorStyle();
             });
 
-            // 1. Inisialisasi Kamera WebRTC
             async function initCamera() {
                 if (currentStream) {
                     currentStream.getTracks().forEach(track => track.stop());
@@ -343,21 +417,30 @@
                 initCamera();
             });
 
-            // 2. Pengaturan Warna & Gaya Filter CSS
             function getCanvasFilterString(filterName) {
                 switch (filterName) {
                     case 'glowing':
-                        return 'brightness(1.14) contrast(1.05) saturate(1.18) blur(0.35px)';
+                        return 'brightness(1.16) contrast(1.06) saturate(1.22) drop-shadow(0 0 6px rgba(255,240,200,0.45))';
+                    case 'bright':
+                        return 'brightness(1.25) contrast(1.08) saturate(1.12)';
+                    case 'natural':
+                        return 'brightness(1.06) contrast(1.04) saturate(1.14)';
                     case 'vintage':
-                        return 'sepia(0.38) contrast(1.1) brightness(0.97) saturate(1.22)';
+                        return 'sepia(0.38) contrast(1.1) brightness(0.98) saturate(1.22)';
                     case 'bw':
-                        return 'grayscale(1) contrast(1.28) brightness(1.02)';
+                        return 'grayscale(1) contrast(1.28) brightness(1.04)';
                     case 'rose':
-                        return 'sepia(0.22) hue-rotate(-25deg) saturate(1.35) brightness(1.06)';
+                        return 'sepia(0.2) hue-rotate(-22deg) saturate(1.36) brightness(1.08)';
+                    case 'sunset':
+                        return 'sepia(0.32) hue-rotate(-12deg) saturate(1.42) brightness(1.08) contrast(1.08)';
                     case 'cool':
-                        return 'hue-rotate(15deg) saturate(1.2) contrast(1.12) brightness(1.04)';
+                        return 'hue-rotate(16deg) saturate(1.22) contrast(1.12) brightness(1.06)';
                     case 'retro90':
-                        return 'sepia(0.25) contrast(1.22) saturate(1.45) brightness(0.95)';
+                        return 'sepia(0.26) contrast(1.24) saturate(1.48) brightness(0.96)';
+                    case 'cat':
+                    case 'bunny':
+                    case 'crown':
+                        return 'brightness(1.1) contrast(1.05) saturate(1.18)';
                     case 'fisheye':
                         return 'contrast(1.12) saturate(1.22)';
                     default:
@@ -365,7 +448,125 @@
                 }
             }
 
-            // 3. Algoritma Efek Kaca Cembung Bulat (Radial Barrel Distortion + Bingkai Cermin Bulat)
+            function drawCharacterOverlay(targetCtx, w, h, characterType) {
+                targetCtx.save();
+                const cx = w / 2;
+
+                if (characterType === 'cat') {
+                    const earY = h * 0.16;
+                    const earSpread = w * 0.16;
+
+                    targetCtx.beginPath();
+                    targetCtx.moveTo(cx - earSpread - 32, earY + 35);
+                    targetCtx.lineTo(cx - earSpread - 8, earY - 32);
+                    targetCtx.lineTo(cx - earSpread + 28, earY + 25);
+                    targetCtx.closePath();
+                    targetCtx.fillStyle = '#2B090E';
+                    targetCtx.fill();
+                    targetCtx.lineWidth = 3;
+                    targetCtx.strokeStyle = '#D4AF37';
+                    targetCtx.stroke();
+
+                    targetCtx.beginPath();
+                    targetCtx.moveTo(cx - earSpread - 20, earY + 28);
+                    targetCtx.lineTo(cx - earSpread - 6, earY - 16);
+                    targetCtx.lineTo(cx - earSpread + 16, earY + 20);
+                    targetCtx.closePath();
+                    targetCtx.fillStyle = '#FF9EBB';
+                    targetCtx.fill();
+
+                    targetCtx.beginPath();
+                    targetCtx.moveTo(cx + earSpread + 32, earY + 35);
+                    targetCtx.lineTo(cx + earSpread + 8, earY - 32);
+                    targetCtx.lineTo(cx + earSpread - 28, earY + 25);
+                    targetCtx.closePath();
+                    targetCtx.fillStyle = '#2B090E';
+                    targetCtx.fill();
+                    targetCtx.stroke();
+
+                    targetCtx.beginPath();
+                    targetCtx.moveTo(cx + earSpread + 20, earY + 28);
+                    targetCtx.lineTo(cx + earSpread + 6, earY - 16);
+                    targetCtx.lineTo(cx + earSpread - 16, earY + 20);
+                    targetCtx.closePath();
+                    targetCtx.fillStyle = '#FF9EBB';
+                    targetCtx.fill();
+
+                    const noseY = h * 0.56;
+                    targetCtx.fillStyle = '#FF7AA2';
+                    targetCtx.beginPath();
+                    targetCtx.arc(cx, noseY, 7, 0, Math.PI * 2);
+                    targetCtx.fill();
+
+                    targetCtx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+                    targetCtx.lineWidth = 2.2;
+                    targetCtx.beginPath();
+                    targetCtx.moveTo(cx - 28, noseY - 4);
+                    targetCtx.lineTo(cx - 72, noseY - 12);
+                    targetCtx.moveTo(cx - 28, noseY + 6);
+                    targetCtx.lineTo(cx - 72, noseY + 12);
+                    targetCtx.moveTo(cx + 28, noseY - 4);
+                    targetCtx.lineTo(cx + 72, noseY - 12);
+                    targetCtx.moveTo(cx + 28, noseY + 6);
+                    targetCtx.lineTo(cx + 72, noseY + 12);
+                    targetCtx.stroke();
+
+                } else if (characterType === 'bunny') {
+                    const earY = h * 0.14;
+                    const spread = w * 0.13;
+
+                    [-1, 1].forEach(dir => {
+                        targetCtx.save();
+                        targetCtx.translate(cx + dir * spread, earY);
+                        targetCtx.rotate(dir * 0.14);
+
+                        targetCtx.beginPath();
+                        targetCtx.ellipse(0, -15, 18, 48, 0, 0, Math.PI * 2);
+                        targetCtx.fillStyle = '#FFF8F0';
+                        targetCtx.fill();
+                        targetCtx.lineWidth = 3;
+                        targetCtx.strokeStyle = '#FFB3C6';
+                        targetCtx.stroke();
+
+                        targetCtx.beginPath();
+                        targetCtx.ellipse(0, -12, 9, 34, 0, 0, Math.PI * 2);
+                        targetCtx.fillStyle = '#FF8FA3';
+                        targetCtx.fill();
+                        targetCtx.restore();
+                    });
+
+                    const cheekY = h * 0.54;
+                    const gradL = targetCtx.createRadialGradient(cx - 65, cheekY, 2, cx - 65, cheekY, 26);
+                    gradL.addColorStop(0, 'rgba(255, 105, 145, 0.55)');
+                    gradL.addColorStop(1, 'rgba(255, 105, 145, 0)');
+                    targetCtx.fillStyle = gradL;
+                    targetCtx.beginPath();
+                    targetCtx.arc(cx - 65, cheekY, 26, 0, Math.PI * 2);
+                    targetCtx.fill();
+
+                    const gradR = targetCtx.createRadialGradient(cx + 65, cheekY, 2, cx + 65, cheekY, 26);
+                    gradR.addColorStop(0, 'rgba(255, 105, 145, 0.55)');
+                    gradR.addColorStop(1, 'rgba(255, 105, 145, 0)');
+                    targetCtx.fillStyle = gradR;
+                    targetCtx.beginPath();
+                    targetCtx.arc(cx + 65, cheekY, 26, 0, Math.PI * 2);
+                    targetCtx.fill();
+
+                } else if (characterType === 'crown') {
+                    targetCtx.font = `${Math.round(w * 0.13)}px serif`;
+                    targetCtx.textAlign = 'center';
+                    targetCtx.fillText('👑', cx, h * 0.18);
+
+                    targetCtx.font = `${Math.round(w * 0.06)}px serif`;
+                    targetCtx.fillText('✨', cx - w * 0.25, h * 0.24);
+                    targetCtx.fillText('✨', cx + w * 0.25, h * 0.24);
+                    targetCtx.fillText('💫', cx - w * 0.3, h * 0.72);
+                    targetCtx.fillText('💫', cx + w * 0.3, h * 0.72);
+                }
+
+                targetCtx.restore();
+            }
+
             function renderConvexMirrorEffect(sourceElement, targetCanvas, targetCtx, width, height, mirror) {
                 tempBuffer.width = width;
                 tempBuffer.height = height;
@@ -442,7 +643,6 @@
                 targetCanvas.height = height;
                 targetCtx.putImageData(dstData, 0, 0);
 
-                // Bingkai lingkaran cermin cembung & kilauan kaca
                 targetCtx.save();
                 targetCtx.beginPath();
                 targetCtx.arc(cx, cy, maxRadius - 2, 0, Math.PI * 2);
@@ -463,53 +663,53 @@
                 targetCtx.restore();
             }
 
-            // Loop Live Preview khusus saat mode Kaca Cembung aktif
-            function startFisheyeLiveLoop() {
-                if (fisheyeAnimFrame) cancelAnimationFrame(fisheyeAnimFrame);
+            function startLiveFxLoop() {
+                if (liveFxAnimFrame) cancelAnimationFrame(liveFxAnimFrame);
 
                 function loop() {
-                    if (activeFilter !== 'fisheye') return;
+                    const isSpecialFx = ['fisheye', 'cat', 'bunny', 'crown'].includes(activeFilter);
+                    if (!isSpecialFx) return;
+
                     if (video.readyState >= 2) {
-                        renderConvexMirrorEffect(
-                            video,
-                            fisheyeLiveCanvas,
-                            fisheyeLiveCtx,
-                            360,
-                            270,
-                            isMirrored
-                        );
+                        if (activeFilter === 'fisheye') {
+                            renderConvexMirrorEffect(video, fxLiveCanvas, fxLiveCtx, 360, 270, isMirrored);
+                        } else {
+                            fxLiveCanvas.width = 480;
+                            fxLiveCanvas.height = 360;
+                            fxLiveCtx.clearRect(0, 0, 480, 360);
+                            drawCharacterOverlay(fxLiveCtx, 480, 360, activeFilter);
+                        }
                     }
-                    fisheyeAnimFrame = requestAnimationFrame(loop);
+                    liveFxAnimFrame = requestAnimationFrame(loop);
                 }
                 loop();
             }
 
-            // Event Tombol Filter
             document.querySelectorAll('.filter-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     document.querySelectorAll('.filter-btn').forEach(b => {
                         b.classList.remove('active', 'bg-[#D4AF37]', 'text-[#240105]', 'border-[#D4AF37]');
-                        b.classList.add('bg-[#240105]/60', 'text-[#FAF6F0]', 'border-[#D4AF37]/30');
+                        b.classList.add('bg-[#240105]/70', 'text-[#FAF6F0]', 'border-[#D4AF37]/30');
                     });
 
                     btn.classList.add('active', 'bg-[#D4AF37]', 'text-[#240105]', 'border-[#D4AF37]');
-                    btn.classList.remove('bg-[#240105]/60', 'text-[#FAF6F0]', 'border-[#D4AF37]/30');
+                    btn.classList.remove('bg-[#240105]/70', 'text-[#FAF6F0]', 'border-[#D4AF37]/30');
 
                     activeFilter = btn.dataset.filter;
+                    video.style.filter = getCanvasFilterString(activeFilter);
+                    applyVideoMirrorStyle();
 
-                    if (activeFilter === 'fisheye') {
-                        fisheyeLiveCanvas.classList.remove('hidden');
-                        startFisheyeLiveLoop();
+                    const isSpecialFx = ['fisheye', 'cat', 'bunny', 'crown'].includes(activeFilter);
+                    if (isSpecialFx) {
+                        fxLiveCanvas.classList.remove('hidden');
+                        startLiveFxLoop();
                     } else {
-                        fisheyeLiveCanvas.classList.add('hidden');
-                        if (fisheyeAnimFrame) cancelAnimationFrame(fisheyeAnimFrame);
-                        video.style.filter = getCanvasFilterString(activeFilter);
-                        applyVideoMirrorStyle();
+                        fxLiveCanvas.classList.add('hidden');
+                        if (liveFxAnimFrame) cancelAnimationFrame(liveFxAnimFrame);
                     }
                 });
             });
 
-            // 4. Fungsi Gambar Standar Anti-Gepeng (Center-Crop)
             function drawImageCover(targetCtx, sourceElement, x, y, w, h, mirror = true) {
                 const vw = sourceElement.videoWidth || sourceElement.naturalWidth || 640;
                 const vh = sourceElement.videoHeight || sourceElement.naturalHeight || 480;
@@ -541,7 +741,6 @@
                 targetCtx.restore();
             }
 
-            // 5. Ambil 1 Jepretan Kamera ke Offscreen Canvas (Resolusi 640x480)
             function captureSingleShot(sourceEl = video, mirrorFlag = isMirrored) {
                 const shotCanvas = document.createElement('canvas');
                 shotCanvas.width = 640;
@@ -553,12 +752,16 @@
                 } else {
                     shotCtx.filter = getCanvasFilterString(activeFilter);
                     drawImageCover(shotCtx, sourceEl, 0, 0, 640, 480, mirrorFlag);
+                    shotCtx.filter = 'none';
+
+                    if (['cat', 'bunny', 'crown'].includes(activeFilter)) {
+                        drawCharacterOverlay(shotCtx, 640, 480, activeFilter);
+                    }
                 }
 
                 return shotCanvas;
             }
 
-            // 6. Fitur Pilih Foto dari Galeri Perangkat
             btnUploadGallery.addEventListener('click', () => {
                 galleryFileInput.click();
             });
@@ -570,7 +773,6 @@
                 const selectedOpt = stripLayoutSelect.options[stripLayoutSelect.selectedIndex];
                 const maxSlots = parseInt(selectedOpt.dataset.slots || '4', 10);
 
-                // Jika pilihan baru dimulai atau sudah penuh, reset dulu
                 if (capturedFrames.length >= maxSlots) {
                     capturedFrames = [];
                 }
@@ -588,12 +790,12 @@
                         reader.readAsDataURL(file);
                     });
 
-                    // Foto dari galeri tidak di-mirror secara default agar teks/wajah tidak terbalik
                     const processedFrame = captureSingleShot(img, false);
                     capturedFrames.push(processedFrame);
                 }
 
                 galleryFileInput.value = '';
+                qrDownloadBox.classList.add('hidden');
                 renderStripCanvas();
 
                 if (capturedFrames.length > 0) {
@@ -602,13 +804,38 @@
                 }
             });
 
-            // 7. Render Strip Frame Lengkap (4 Foto = 1 Kolom; 6 Foto = 3 Kiri 3 Kanan; 8 Foto = 4 Kiri 4 Kanan)
+            function drawHebohStickers(targetCtx, x, y, w, h, packKey, slotIndex) {
+                const icons = STICKER_PACKS[packKey];
+                if (!icons || !icons.length) return;
+
+                const positions = [
+                    { px: x + 6, py: y + 26, size: 24, rot: -0.2 },
+                    { px: x + w * 0.45, py: y + 20, size: 18, rot: 0.15 },
+                    { px: x + w - 32, py: y + 28, size: 25, rot: 0.2 },
+                    { px: x + 4, py: y + h * 0.52, size: 19, rot: -0.15 },
+                    { px: x + w - 26, py: y + h * 0.52, size: 20, rot: 0.18 },
+                    { px: x + 8, py: y + h - 10, size: 24, rot: 0.15 },
+                    { px: x + w * 0.5, py: y + h - 8, size: 18, rot: -0.1 },
+                    { px: x + w - 34, py: y + h - 10, size: 26, rot: -0.2 }
+                ];
+
+                positions.forEach((pos, idx) => {
+                    const icon = icons[(idx + slotIndex) % icons.length];
+                    targetCtx.save();
+                    targetCtx.translate(pos.px, pos.py);
+                    targetCtx.rotate(pos.rot);
+                    targetCtx.font = `${pos.size}px serif`;
+                    targetCtx.textAlign = 'left';
+                    targetCtx.fillText(icon, 0, 0);
+                    targetCtx.restore();
+                });
+            }
+
             function renderStripCanvas() {
                 const selectedOpt = stripLayoutSelect.options[stripLayoutSelect.selectedIndex];
                 const slotCount = parseInt(selectedOpt.dataset.slots || '4', 10);
                 const themeStyle = themeStyleSelect.value;
 
-                // Warna dasar mengikuti pilihan Jumlah & Warna Strip (kecuali tema khusus)
                 let bgColor = selectedOpt.dataset.bg || '#4A0404';
                 let textColor = selectedOpt.dataset.text || '#F3E5AB';
 
@@ -621,35 +848,58 @@
                 } else if (themeStyle === 'magazine') {
                     bgColor = '#2B0106';
                     textColor = '#D4AF37';
+                } else if (themeStyle === 'loveletter') {
+                    bgColor = '#FFE4EC';
+                    textColor = '#9D174D';
+                } else if (themeStyle === 'disco') {
+                    bgColor = '#090514';
+                    textColor = '#38BDF8';
+                } else if (themeStyle === 'botanical') {
+                    bgColor = '#132A1C';
+                    textColor = '#E9EDC9';
+                } else if (themeStyle === 'cinema') {
+                    bgColor = '#3D0000';
+                    textColor = '#FACC15';
+                } else if (themeStyle === 'checker') {
+                    bgColor = '#1F1F1F';
+                    textColor = '#FAF6F0';
                 }
 
-                const stickerOpt = stickerSelect.options[stickerSelect.selectedIndex];
-                const stickerEmoji = stickerOpt ? stickerOpt.dataset.emoji : '';
+                const stickerPack = stickerSelect.value;
                 const customCaption = captionInput.value.trim();
 
                 progressText.textContent = `${capturedFrames.length} / ${slotCount} Foto`;
 
-                // 4 Foto = 1 kolom (4 baris) | 6 Foto = 2 kolom (3 kiri, 3 kanan) | 8 Foto = 2 kolom (4 kiri, 4 kanan)
                 const cols = slotCount > 4 ? 2 : 1;
                 const rows = Math.ceil(slotCount / cols);
 
-                const sideMargin = themeStyle === 'filmstrip' ? 46 : 28;
-                const headerH = themeStyle === 'magazine' ? 75 : 26;
-                const footerH = themeStyle === 'polaroid' ? 115 : 95;
+                const sideMargin = themeStyle === 'filmstrip' ? 46 : 30;
+                const headerH = ['magazine', 'cinema', 'loveletter'].includes(themeStyle) ? 76 : 28;
+                const footerH = themeStyle === 'polaroid' ? 115 : 98;
                 const gap = themeStyle === 'filmstrip' ? 22 : 18;
 
                 const slotW = cols === 1 ? 380 : 280;
-                const slotH = Math.round(slotW * 0.75); // Selalu menjaga rasio 4:3 anti-gepeng
+                const slotH = Math.round(slotW * 0.75);
 
                 canvas.width = sideMargin * 2 + cols * slotW + (cols - 1) * gap;
                 canvas.height = headerH + rows * slotH + (rows - 1) * gap + footerH;
 
-                // Latar Belakang Strip
                 ctx.fillStyle = bgColor;
                 ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-                // DEKORASI GAYA CETAKAN
-                if (themeStyle === 'filmstrip') {
+                if (themeStyle === 'checker') {
+                    const sq = 16;
+                    ctx.fillStyle = '#FAF6F0';
+                    for (let cy = 0; cy < canvas.height; cy += sq) {
+                        for (let cx = 0; cx < canvas.width; cx += sq) {
+                            if (((cx / sq) + (cy / sq)) % 2 === 0) {
+                                ctx.fillRect(cx, cy, sq, sq);
+                            }
+                        }
+                    }
+                    ctx.fillStyle = '#240105';
+                    ctx.fillRect(16, 16, canvas.width - 32, canvas.height - 32);
+                } else if (themeStyle === 'filmstrip') {
                     ctx.fillStyle = '#FAF6F0';
                     const holeW = 14;
                     const holeH = 20;
@@ -678,15 +928,56 @@
                     ctx.moveTo(sideMargin, 68);
                     ctx.lineTo(canvas.width - sideMargin, 68);
                     ctx.stroke();
-                } else if (themeStyle === 'luxury' || themeStyle === 'sparkle') {
+                } else if (themeStyle === 'loveletter') {
+                    ctx.fillStyle = '#BE185D';
+                    ctx.textAlign = 'center';
+                    ctx.font = 'bold 20px Georgia, serif';
+                    ctx.fillText('💌 XOXO • LOVE NOTES 💌', canvas.width / 2, 42);
+                    ctx.font = '11px sans-serif';
+                    ctx.fillText('Sealed with a kiss • Velvet Maroon Edition', canvas.width / 2, 60);
+
+                    ctx.strokeStyle = '#F472B6';
+                    ctx.setLineDash([8, 6]);
+                    ctx.lineWidth = 3;
+                    ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
+                    ctx.setLineDash([]);
+                } else if (themeStyle === 'disco') {
+                    ctx.strokeStyle = '#EC4899';
+                    ctx.lineWidth = 4;
+                    ctx.strokeRect(8, 8, canvas.width - 16, canvas.height - 16);
+                    ctx.strokeStyle = '#38BDF8';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(15, 15, canvas.width - 30, canvas.height - 30);
+                } else if (themeStyle === 'botanical') {
+                    ctx.strokeStyle = '#A3B18A';
+                    ctx.lineWidth = 3;
+                    ctx.strokeRect(12, 12, canvas.width - 24, canvas.height - 24);
+                    ctx.font = '20px serif';
+                    ctx.fillText('🌿', 16, 28);
+                    ctx.fillText('🌿', canvas.width - 36, 28);
+                    ctx.fillText('🌺', 16, canvas.height - 16);
+                    ctx.fillText('🌺', canvas.width - 36, canvas.height - 16);
+                } else if (themeStyle === 'cinema') {
+                    ctx.fillStyle = '#FACC15';
+                    ctx.textAlign = 'center';
+                    ctx.font = 'bold 20px monospace';
+                    ctx.fillText('🎟️ VIP ADMIT ONE • PREMIERE 🎟️', canvas.width / 2, 42);
+                    ctx.font = '10px monospace';
+                    ctx.fillText('ROW A  •  SEAT 01  •  VELVET CINEMA 2026', canvas.width / 2, 60);
+
+                    ctx.strokeStyle = '#FACC15';
+                    ctx.setLineDash([10, 8]);
+                    ctx.lineWidth = 2.5;
+                    ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
+                    ctx.setLineDash([]);
+                } else {
                     ctx.strokeStyle = bgColor === '#FAF6F0' ? '#4A0404' : '#D4AF37';
                     ctx.lineWidth = 3;
                     ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
                 }
 
-                // Gambar Setiap Slot Foto (Pengisian Kolom Kiri Dulu Baru Kolom Kanan agar Rapi)
                 for (let i = 0; i < slotCount; i++) {
-                    const colIdx = Math.floor(i / rows); // 0 = Kolom Kiri (4 foto pertama), 1 = Kolom Kanan (4 foto berikutnya)
+                    const colIdx = Math.floor(i / rows);
                     const rowIdx = i % rows;
 
                     const x = sideMargin + colIdx * (slotW + gap);
@@ -700,7 +991,7 @@
                         ctx.drawImage(capturedFrames[i], x, y, slotW, slotH);
                         ctx.restore();
 
-                        ctx.strokeStyle = bgColor === '#FAF6F0' ? 'rgba(74, 4, 4, 0.2)' : 'rgba(212, 175, 55, 0.5)';
+                        ctx.strokeStyle = themeStyle === 'disco' ? '#38BDF8' : 'rgba(212, 175, 55, 0.55)';
                         ctx.lineWidth = 2;
                         ctx.strokeRect(x, y, slotW, slotH);
 
@@ -718,17 +1009,18 @@
                             ctx.fillText('🎀', x + slotW - 32, y + 26);
                         }
 
-                        // Stiker yang dipilih muncul di pojok kanan bawah setiap foto
-                        if (stickerEmoji) {
-                            ctx.font = '30px serif';
-                            ctx.textAlign = 'left';
-                            ctx.fillText(stickerEmoji, x + slotW - 40, y + slotH - 12);
+                        if (stickerPack) {
+                            drawHebohStickers(ctx, x, y, slotW, slotH, stickerPack, i);
                         }
                     } else {
-                        ctx.fillStyle = bgColor === '#FAF6F0' ? 'rgba(74, 4, 4, 0.07)' : 'rgba(0, 0, 0, 0.35)';
+                        ctx.fillStyle = bgColor === '#FAF6F0' || bgColor === '#FFE4EC'
+                            ? 'rgba(74, 4, 4, 0.08)'
+                            : 'rgba(0, 0, 0, 0.35)';
                         ctx.fillRect(x, y, slotW, slotH);
 
-                        ctx.strokeStyle = bgColor === '#FAF6F0' ? 'rgba(74, 4, 4, 0.25)' : 'rgba(212, 175, 55, 0.35)';
+                        ctx.strokeStyle = bgColor === '#FAF6F0' || bgColor === '#FFE4EC'
+                            ? 'rgba(74, 4, 4, 0.25)'
+                            : 'rgba(212, 175, 55, 0.35)';
                         ctx.setLineDash([6, 6]);
                         ctx.strokeRect(x, y, slotW, slotH);
                         ctx.setLineDash([]);
@@ -738,15 +1030,12 @@
                         ctx.textAlign = 'center';
                         ctx.fillText(`POSE #${i + 1}`, x + slotW / 2, y + slotH / 2 + 5);
 
-                        // Pratinjau stiker di slot kosong juga agar langsung terlihat saat dipilih
-                        if (stickerEmoji) {
-                            ctx.font = '24px serif';
-                            ctx.fillText(stickerEmoji, x + slotW - 24, y + slotH - 12);
+                        if (stickerPack) {
+                            drawHebohStickers(ctx, x, y, slotW, slotH, stickerPack, i);
                         }
                     }
                 }
 
-                // Footer Branding & Caption di Bagian Bawah Strip
                 const footerStartY = canvas.height - footerH + 24;
                 ctx.textAlign = 'center';
                 ctx.fillStyle = textColor;
@@ -758,14 +1047,14 @@
                 );
 
                 ctx.font = '12px sans-serif';
-                ctx.fillStyle = bgColor === '#FAF6F0' ? '#6B0F1A' : 'rgba(243, 229, 171, 0.9)';
+                ctx.fillStyle = bgColor === '#FAF6F0' || bgColor === '#FFE4EC' ? '#6B0F1A' : 'rgba(243, 229, 171, 0.92)';
                 const subText = customCaption || new Date().toLocaleDateString('id-ID', {
                     day: '2-digit', month: 'long', year: 'numeric'
                 });
                 ctx.fillText(subText, canvas.width / 2, footerStartY + 38);
 
-                if (themeStyle === 'magazine') {
-                    ctx.fillStyle = '#D4AF37';
+                if (themeStyle === 'magazine' || themeStyle === 'cinema') {
+                    ctx.fillStyle = textColor;
                     const barStartX = canvas.width / 2 - 45;
                     for (let bx = 0; bx < 90; bx += 4) {
                         const bw = (bx % 8 === 0) ? 2 : 1;
@@ -774,7 +1063,6 @@
                 }
             }
 
-            // 8. Proses Hitung Mundur Otomatis & Ambil Semua Foto
             function sleep(ms) {
                 return new Promise(resolve => setTimeout(resolve, ms));
             }
@@ -782,13 +1070,14 @@
             async function startPhotoboxSequence() {
                 if (isCapturing) return;
                 if (!currentStream) {
-                    alert('Kamera belum aktif. Silakan izinkan kamera atau gunakan tombol "Pilih Foto dari Galeri".');
+                    alert('Kamera belum aktif. Silakan izinkan kamera atau klik tombol "Pilih Foto dari Galeri".');
                     return;
                 }
 
                 isCapturing = true;
                 capturedFrames = [];
                 actionButtons.classList.add('hidden');
+                qrDownloadBox.classList.add('hidden');
                 resetBar.classList.add('hidden');
                 btnStart.disabled = true;
                 btnStart.classList.add('opacity-50');
@@ -828,7 +1117,7 @@
                 isCapturing = false;
                 btnStart.disabled = false;
                 btnStart.classList.remove('opacity-50');
-                btnStart.textContent = '📸 Foto Ulang Semua';
+                btnStart.innerHTML = '<span class="text-2xl">📸</span><span>Foto Ulang Semua</span>';
                 resetBar.classList.remove('hidden');
                 actionButtons.classList.remove('hidden');
             }
@@ -838,25 +1127,35 @@
             btnReset.addEventListener('click', () => {
                 capturedFrames = [];
                 actionButtons.classList.add('hidden');
+                qrDownloadBox.classList.add('hidden');
                 resetBar.classList.add('hidden');
-                btnStart.textContent = '📸 Mulai Sesi Photobox';
+                btnStart.innerHTML = '<span class="text-2xl">📸</span><span>Mulai Sesi Photobox</span>';
                 renderStripCanvas();
             });
 
-            // Perbarui preview SECARA INSTAN saat Jumlah & Warna Strip, Gaya Cetakan, Stiker, atau Caption diubah
             stripLayoutSelect.addEventListener('change', () => {
                 const selectedOpt = stripLayoutSelect.options[stripLayoutSelect.selectedIndex];
                 const newMax = parseInt(selectedOpt.dataset.slots || '4', 10);
                 if (capturedFrames.length > newMax) {
                     capturedFrames = capturedFrames.slice(0, newMax);
                 }
+                qrDownloadBox.classList.add('hidden');
                 renderStripCanvas();
             });
-            themeStyleSelect.addEventListener('change', renderStripCanvas);
-            stickerSelect.addEventListener('change', renderStripCanvas);
-            captionInput.addEventListener('input', renderStripCanvas);
+            themeStyleSelect.addEventListener('change', () => {
+                qrDownloadBox.classList.add('hidden');
+                renderStripCanvas();
+            });
+            stickerSelect.addEventListener('change', () => {
+                qrDownloadBox.classList.add('hidden');
+                renderStripCanvas();
+            });
+            captionInput.addEventListener('input', () => {
+                qrDownloadBox.classList.add('hidden');
+                renderStripCanvas();
+            });
 
-            // 9. Download Lokal Langsung ke HP/Laptop
+            // Download Langsung ke Perangkat
             btnDownloadLocal.addEventListener('click', () => {
                 const link = document.createElement('a');
                 link.download = `VelvetBooth_${Date.now()}.png`;
@@ -864,13 +1163,58 @@
                 link.click();
             });
 
-            // 10. Simpan ke Database & Galeri Laravel
+            // Generate QR Code Download ke HP
+            btnGenerateQr.addEventListener('click', async () => {
+                btnGenerateQr.disabled = true;
+                btnGenerateQr.innerHTML = '<span>⏳</span><span>Membuat QR...</span>';
+
+                try {
+                    const response = await fetch("{{ route('photobox.qr.upload') }}", {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                            'Accept': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            image_data: canvas.toDataURL('image/png')
+                        })
+                    });
+
+                    const result = await response.json();
+
+                    if (response.ok && result.success) {
+                        qrContainer.innerHTML = '';
+                        new QRCode(qrContainer, {
+                            text: result.download_url,
+                            width: 190,
+                            height: 190,
+                            colorDark: "#240105",
+                            colorLight: "#FFFFFF",
+                            correctLevel: QRCode.CorrectLevel.M
+                        });
+
+                        qrDownloadBox.classList.remove('hidden');
+                        qrDownloadBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    } else {
+                        alert('Gagal membuat QR Code unduhan.');
+                    }
+                } catch (err) {
+                    alert('Koneksi bermasalah saat membuat QR Code.');
+                } finally {
+                    btnGenerateQr.disabled = false;
+                    btnGenerateQr.innerHTML = '<span>📱</span><span>Scan QR ke HP</span>';
+                }
+            });
+
+            btnCloseQr.addEventListener('click', () => {
+                qrDownloadBox.classList.add('hidden');
+            });
+
+            // Simpan ke Database & Galeri Laravel
             btnSaveGallery.addEventListener('click', async () => {
                 btnSaveGallery.disabled = true;
                 btnSaveGallery.textContent = '⏳ Menyimpan ke Galeri...';
-
-                const selectedStickerOpt = stickerSelect.options[stickerSelect.selectedIndex];
-                const dbStickerId = selectedStickerOpt ? (selectedStickerOpt.dataset.dbId || null) : null;
 
                 try {
                     const response = await fetch("{{ route('photobox.store') }}", {
@@ -883,7 +1227,7 @@
                         body: JSON.stringify({
                             image_data: canvas.toDataURL('image/png'),
                             frame_template_id: frameTemplateIdInput.value,
-                            sticker_id: dbStickerId,
+                            sticker_id: null,
                             title: titleInput.value.trim(),
                             caption_text: captionInput.value.trim(),
                             filter_used: activeFilter
@@ -906,7 +1250,6 @@
                 }
             });
 
-            // Jalankan saat halaman siap
             initCamera();
             renderStripCanvas();
         });
