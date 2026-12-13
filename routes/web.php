@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\FrameTemplateController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\PhotoboxController;
 use App\Http\Controllers\ProfileController;
@@ -20,7 +21,7 @@ Route::get('/dashboard', function () {
     return redirect()->route('photobox.index');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
-// Grup Route yang Membutuhkan Login (Studio, Galeri, & Profil)
+// Grup Route yang Membutuhkan Login (Studio, Galeri, Admin Template, & Profil)
 Route::middleware('auth')->group(function () {
     // Studio Photobox Utama
     Route::get('/studio', [PhotoboxController::class, 'index'])->name('photobox.index');
@@ -30,6 +31,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/gallery', [GalleryController::class, 'index'])->name('gallery.index');
     Route::get('/gallery/{photo}', [GalleryController::class, 'show'])->name('gallery.show');
     Route::delete('/gallery/{photo}', [GalleryController::class, 'destroy'])->name('gallery.destroy');
+
+    // Kelola Template Frame (Khusus Admin)
+    Route::resource('templates', FrameTemplateController::class);
 
     // Profil Akun Breeze
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
