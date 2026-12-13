@@ -1,3 +1,13 @@
+@php
+    $studioUrl = \Illuminate\Support\Facades\Route::has('photobox.studio')
+        ? route('photobox.studio')
+        : (\Illuminate\Support\Facades\Route::has('photobox.index')
+            ? route('photobox.index')
+            : (\Illuminate\Support\Facades\Route::has('studio')
+                ? route('studio')
+                : url('/photobox')));
+@endphp
+
 <x-app-layout>
     <div class="min-h-screen bg-[#240105] text-[#FAF6F0] py-8 px-4 sm:px-6 lg:px-8 flex flex-col justify-between">
         <div class="max-w-7xl mx-auto w-full">
@@ -8,7 +18,7 @@
                     <h1 class="text-2xl sm:text-3xl font-serif font-bold text-[#FAF6F0] mt-1">Galeri Foto Saya</h1>
                 </div>
                 <div class="flex items-center gap-3">
-                    <a href="{{ route('photobox.studio') }}"
+                    <a href="{{ $studioUrl }}"
                        class="px-4 py-2.5 rounded-xl text-xs font-semibold tracking-wider uppercase bg-[#D4AF37] text-[#240105] hover:brightness-110 transition">
                         + Kembali ke Studio
                     </a>
@@ -81,7 +91,7 @@
                 <div class="bg-[#3B0208]/60 border border-[#D4AF37]/25 rounded-2xl p-10 text-center">
                     <p class="font-serif text-xl text-[#F3E5AB]">Belum ada foto di galeri.</p>
                     <p class="text-xs text-[#FAF6F0]/70 mt-2">Mulai sesi foto di studio lalu tekan tombol Download Langsung atau QR Code.</p>
-                    <a href="{{ route('photobox.studio') }}"
+                    <a href="{{ $studioUrl }}"
                        class="inline-block mt-5 px-5 py-3 rounded-xl text-xs font-extrabold uppercase tracking-wider bg-[#D4AF37] text-[#240105] hover:brightness-110 transition">
                         Buka Studio Photobox
                     </a>
