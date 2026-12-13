@@ -86,26 +86,34 @@
                         </button>
                     </div>
 
-                    <!-- Pilihan 14 Filter Warna, Cahaya & Efek Karakter -->
+                    <!-- Pilihan 14 Filter Glowing, Kulit Mulus & Aesthetic Tone -->
                     <div class="bg-[#3B0208]/75 border border-[#D4AF37]/25 rounded-2xl p-4">
                         <div class="flex items-center justify-between mb-3">
                             <label class="block text-xs uppercase tracking-widest text-[#D4AF37] font-semibold">
-                                1. Pilih Filter Cahaya, Lensa & Karakter
+                                1. Pilih Filter Glowing, Kulit Mulus & Lensa
                             </label>
-                            <span class="text-[11px] text-[#F3E5AB]/70">14 Efek Tersedia</span>
+                            <span class="text-[11px] text-[#F3E5AB]/70">14 Filter Beauty</span>
                         </div>
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="filter-buttons">
                             <button type="button" data-filter="none"
                                     class="filter-btn active py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37] bg-[#D4AF37] text-[#240105] transition">
                                 Normal
                             </button>
+                            <button type="button" data-filter="flawless"
+                                    class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/70 text-[#FAF6F0] hover:border-[#D4AF37] transition">
+                                ✨ Kulit Mulus
+                            </button>
                             <button type="button" data-filter="glowing"
                                     class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/70 text-[#FAF6F0] hover:border-[#D4AF37] transition">
-                                ✨ Soft Glowing
+                                🌟 Radiant Glow
+                            </button>
+                            <button type="button" data-filter="glassskin"
+                                    class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/70 text-[#FAF6F0] hover:border-[#D4AF37] transition">
+                                🍑 Peach Glass Skin
                             </button>
                             <button type="button" data-filter="bright"
                                     class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/70 text-[#FAF6F0] hover:border-[#D4AF37] transition">
-                                ☀️ Cerah / Bright
+                                ☀️ Bright Studio
                             </button>
                             <button type="button" data-filter="natural"
                                     class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/70 text-[#FAF6F0] hover:border-[#D4AF37] transition">
@@ -115,17 +123,9 @@
                                     class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/70 text-[#FAF6F0] hover:border-[#D4AF37] transition">
                                 🔮 Kaca Cembung
                             </button>
-                            <button type="button" data-filter="cat"
+                            <button type="button" data-filter="champagne"
                                     class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/70 text-[#FAF6F0] hover:border-[#D4AF37] transition">
-                                🐱 Karakter Kucing
-                            </button>
-                            <button type="button" data-filter="bunny"
-                                    class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/70 text-[#FAF6F0] hover:border-[#D4AF37] transition">
-                                🐰 Karakter Kelinci
-                            </button>
-                            <button type="button" data-filter="crown"
-                                    class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/70 text-[#FAF6F0] hover:border-[#D4AF37] transition">
-                                👑 Karakter Royal
+                                🥂 Champagne Glow
                             </button>
                             <button type="button" data-filter="vintage"
                                     class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/70 text-[#FAF6F0] hover:border-[#D4AF37] transition">
@@ -158,53 +158,81 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div class="bg-[#3B0208]/75 border border-[#D4AF37]/25 rounded-2xl p-4">
                             <label for="strip_layout_select" class="block text-xs uppercase tracking-widest text-[#D4AF37] font-semibold mb-2">
-                                2. Jumlah Foto & Warna Strip
+                                2. Jumlah Foto & Warna Strip (14 Varian)
                             </label>
                             <select id="strip_layout_select"
                                     class="w-full rounded-xl bg-[#240105] border border-[#D4AF37]/40 text-[#FAF6F0] text-sm px-3 py-2.5 focus:border-[#D4AF37] focus:ring-[#D4AF37]">
-                                <option value="4" data-slots="4" data-bg="#4A0404" data-text="#F3E5AB">
-                                    4 Foto (1 Kolom • Royal Maroon)
-                                </option>
-                                <option value="6" data-slots="6" data-bg="#4A0404" data-text="#F3E5AB">
-                                    6 Foto (3 Kiri, 3 Kanan • Royal Maroon)
-                                </option>
-                                <option value="8" data-slots="8" data-bg="#4A0404" data-text="#F3E5AB">
-                                    8 Foto (4 Kiri, 4 Kanan • Royal Maroon)
-                                </option>
-                                <option value="8-obsidian" data-slots="8" data-bg="#120608" data-text="#D4AF37">
-                                    8 Foto (4 Kiri, 4 Kanan • Obsidian Gold)
-                                </option>
-                                <option value="8-cream" data-slots="8" data-bg="#FAF6F0" data-text="#4A0404">
-                                    8 Foto (4 Kiri, 4 Kanan • Champagne Cream)
-                                </option>
-                                <option value="8-blush" data-slots="8" data-bg="#631427" data-text="#FFD6E0">
-                                    8 Foto (4 Kiri, 4 Kanan • Rose Velvet)
-                                </option>
-                                <option value="4-emerald" data-slots="4" data-bg="#0A2E26" data-text="#F3E5AB">
-                                    4 Foto (1 Kolom • Emerald Gold)
-                                </option>
-                                <option value="4-midnight" data-slots="4" data-bg="#0F172A" data-text="#93C5FD">
-                                    4 Foto (1 Kolom • Midnight Blue)
-                                </option>
+                                <optgroup label="Layout 4 Foto (1 Kolom)">
+                                    <option value="4-maroon" data-slots="4" data-bg="#4A0404" data-text="#F3E5AB">
+                                        4 Foto • Royal Maroon
+                                    </option>
+                                    <option value="4-obsidian" data-slots="4" data-bg="#120608" data-text="#D4AF37">
+                                        4 Foto • Obsidian Black Gold
+                                    </option>
+                                    <option value="4-cream" data-slots="4" data-bg="#FAF6F0" data-text="#4A0404">
+                                        4 Foto • Champagne Cream
+                                    </option>
+                                    <option value="4-blush" data-slots="4" data-bg="#631427" data-text="#FFD6E0">
+                                        4 Foto • Rose Velvet Pink
+                                    </option>
+                                    <option value="4-emerald" data-slots="4" data-bg="#0A2E26" data-text="#F3E5AB">
+                                        4 Foto • Emerald Forest Gold
+                                    </option>
+                                    <option value="4-midnight" data-slots="4" data-bg="#0F172A" data-text="#93C5FD">
+                                        4 Foto • Midnight Sapphire
+                                    </option>
+                                </optgroup>
+                                <optgroup label="Layout 6 Foto (3 Kiri, 3 Kanan)">
+                                    <option value="6-maroon" data-slots="6" data-bg="#4A0404" data-text="#F3E5AB">
+                                        6 Foto (3 Kiri, 3 Kanan) • Royal Maroon
+                                    </option>
+                                    <option value="6-cream" data-slots="6" data-bg="#FAF6F0" data-text="#4A0404">
+                                        6 Foto (3 Kiri, 3 Kanan) • Pearl Cream
+                                    </option>
+                                    <option value="6-mocha" data-slots="6" data-bg="#3E2723" data-text="#F5DEB3">
+                                        6 Foto (3 Kiri, 3 Kanan) • Mocha Espresso
+                                    </option>
+                                </optgroup>
+                                <optgroup label="Layout 8 Foto (4 Kiri, 4 Kanan)">
+                                    <option value="8-maroon" data-slots="8" data-bg="#4A0404" data-text="#F3E5AB">
+                                        8 Foto (4 Kiri, 4 Kanan) • Royal Maroon
+                                    </option>
+                                    <option value="8-obsidian" data-slots="8" data-bg="#120608" data-text="#D4AF37">
+                                        8 Foto (4 Kiri, 4 Kanan) • Obsidian Gold
+                                    </option>
+                                    <option value="8-cream" data-slots="8" data-bg="#FAF6F0" data-text="#4A0404">
+                                        8 Foto (4 Kiri, 4 Kanan) • Champagne Cream
+                                    </option>
+                                    <option value="8-blush" data-slots="8" data-bg="#631427" data-text="#FFD6E0">
+                                        8 Foto (4 Kiri, 4 Kanan) • Rose Velvet Pink
+                                    </option>
+                                    <option value="8-lavender" data-slots="8" data-bg="#2E1065" data-text="#E9D5FF">
+                                        8 Foto (4 Kiri, 4 Kanan) • Royal Lavender
+                                    </option>
+                                </optgroup>
                             </select>
                             <input type="hidden" id="frame_template_id" value="{{ $templates->first()->id ?? 1 }}">
                         </div>
 
                         <div class="bg-[#3B0208]/75 border border-[#D4AF37]/25 rounded-2xl p-4">
                             <label for="frame_theme_style" class="block text-xs uppercase tracking-widest text-[#D4AF37] font-semibold mb-2">
-                                3. Gaya Cetakan Aesthetic (10 Tema)
+                                3. Gaya Cetakan Aesthetic (14 Tema)
                             </label>
                             <select id="frame_theme_style"
                                     class="w-full rounded-xl bg-[#240105] border border-[#D4AF37]/40 text-[#FAF6F0] text-sm px-3 py-2.5 focus:border-[#D4AF37] focus:ring-[#D4AF37]">
                                 <option value="luxury">👑 Royal Gold Frame</option>
                                 <option value="filmstrip">🎞️ Vintage Film Strip 35mm</option>
                                 <option value="polaroid">🤍 Classic White Polaroid</option>
-                                <option value="magazine">📰 Velvet Magazine Cover</option>
+                                <option value="magazine">📰 Velvet Vogue Magazine</option>
                                 <option value="loveletter">💌 Coquette Love Letter</option>
+                                <option value="scrapbook">📔 Aesthetic Scrapbook & Tape</option>
+                                <option value="gatsby">🏛️ Art Deco Gatsby Gold Lines</option>
                                 <option value="disco">🪩 Disco Y2K Neon Glow</option>
                                 <option value="botanical">🌿 Botanical Floral Gold</option>
                                 <option value="cinema">🎟️ VIP Cinema Premiere Ticket</option>
                                 <option value="checker">♟️ Retro Aesthetic Checkerboard</option>
+                                <option value="museum">🖼️ Minimalist Gallery Exhibition</option>
+                                <option value="cyber">⚡ Cyberpunk Matrix Grid</option>
                                 <option value="sparkle">✨ Starlight & Ribbon Luxury</option>
                             </select>
                         </div>
@@ -248,7 +276,7 @@
                     </div>
                 </div>
 
-                <!-- KOLOM KANAN: PRATINJAU HASIL STRIP CANVAS & PILIHAN DOWNLOAD / SCAN QR (5 Kolom) -->
+                <!-- KOLOM KANAN: PRATINJAU HASIL STRIP CANVAS & PILIHAN DOWNLOAD / SCAN QR BESAR (5 Kolom) -->
                 <div class="lg:col-span-5 bg-[#3B0208]/65 border border-[#D4AF37]/25 rounded-2xl p-6 flex flex-col items-center">
                     <div class="w-full flex items-center justify-between mb-4">
                         <span class="text-xs uppercase tracking-widest text-[#D4AF37] font-semibold">Live Strip Preview</span>
@@ -260,26 +288,26 @@
                         <canvas id="photobox-canvas" class="max-w-full h-auto rounded shadow-2xl"></canvas>
                     </div>
 
-                    <!-- 3 PILIHAN AKHIR: SIMPAN GALERI, DOWNLOAD LANGSUNG, ATAU SCAN QR CODE KE HP -->
-                    <div id="action-buttons" class="hidden w-full mt-5 space-y-3">
-                        <button type="button" id="btn-save-gallery"
-                                class="w-full py-4 px-5 rounded-xl font-bold text-xs sm:text-sm uppercase tracking-widest bg-gradient-to-r from-[#D4AF37] via-[#F3E5AB] to-[#D4AF37] text-[#240105] hover:brightness-110 shadow-lg transition">
-                            ✨ Simpan ke Galeri Velvet
-                        </button>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <!-- 3 PILIHAN AKHIR: SIMPAN GALERI + DUA TOMBOL BESAR MENCOLOK (DOWNLOAD LANGSUNG & SCAN QR) -->
+                    <div id="action-buttons" class="hidden w-full mt-5 space-y-3.5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                             <button type="button" id="btn-download-local"
-                                    class="py-3.5 px-4 rounded-xl font-bold text-xs uppercase tracking-wider border border-[#D4AF37]/60 bg-[#240105] text-[#F3E5AB] hover:bg-[#4A0404] transition flex items-center justify-center gap-2">
-                                <span>⬇️</span>
+                                    class="py-4 px-5 rounded-2xl font-extrabold text-xs sm:text-sm uppercase tracking-wider bg-gradient-to-r from-[#D4AF37] via-[#FFF0B3] to-[#D4AF37] text-[#240105] border-2 border-[#FFF0B3] shadow-[0_0_20px_rgba(212,175,55,0.45)] hover:shadow-[0_0_30px_rgba(212,175,55,0.75)] hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2.5">
+                                <span class="text-xl">⬇️</span>
                                 <span>Download Langsung</span>
                             </button>
 
                             <button type="button" id="btn-generate-qr"
-                                    class="py-3.5 px-4 rounded-xl font-bold text-xs uppercase tracking-wider border border-[#D4AF37] bg-[#6B0F1A] text-[#FAF6F0] hover:bg-[#8E1626] shadow transition flex items-center justify-center gap-2">
-                                <span>📱</span>
+                                    class="py-4 px-5 rounded-2xl font-extrabold text-xs sm:text-sm uppercase tracking-wider bg-gradient-to-r from-[#6B0F1A] via-[#9E1B2B] to-[#6B0F1A] text-[#FAF6F0] border-2 border-[#D4AF37] shadow-[0_0_20px_rgba(212,175,55,0.35)] hover:brightness-110 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2.5">
+                                <span class="text-xl">📱</span>
                                 <span>Scan QR ke HP</span>
                             </button>
                         </div>
+
+                        <button type="button" id="btn-save-gallery"
+                                class="w-full py-3.5 px-5 rounded-xl font-bold text-xs uppercase tracking-widest border border-[#D4AF37]/50 bg-[#240105]/90 text-[#F3E5AB] hover:bg-[#4A0404] transition">
+                            ✨ Simpan Permanen ke Galeri Akun
+                        </button>
                     </div>
 
                     <!-- KOTAK QR CODE DOWNLOAD (Muncul saat tombol Scan QR diklik) -->
@@ -417,14 +445,24 @@
                 initCamera();
             });
 
+            // 2. Pengaturan Filter Beauty, Kulit Mulus & Glowing
             function getCanvasFilterString(filterName) {
                 switch (filterName) {
+                    case 'flawless':
+                        // Efek kulit mulus halus (soft blur halus + cerah merata)
+                        return 'brightness(1.13) contrast(1.03) saturate(1.14) blur(0.65px)';
                     case 'glowing':
-                        return 'brightness(1.16) contrast(1.06) saturate(1.22) drop-shadow(0 0 6px rgba(255,240,200,0.45))';
+                        // Efek radiant glow bercahaya
+                        return 'brightness(1.18) contrast(1.06) saturate(1.24) blur(0.4px)';
+                    case 'glassskin':
+                        // Efek Korean peach glass skin bening merona
+                        return 'brightness(1.16) contrast(1.04) sepia(0.12) hue-rotate(-10deg) saturate(1.26) blur(0.5px)';
                     case 'bright':
                         return 'brightness(1.25) contrast(1.08) saturate(1.12)';
                     case 'natural':
                         return 'brightness(1.06) contrast(1.04) saturate(1.14)';
+                    case 'champagne':
+                        return 'brightness(1.14) sepia(0.22) saturate(1.25) contrast(1.06)';
                     case 'vintage':
                         return 'sepia(0.38) contrast(1.1) brightness(0.98) saturate(1.22)';
                     case 'bw':
@@ -437,10 +475,6 @@
                         return 'hue-rotate(16deg) saturate(1.22) contrast(1.12) brightness(1.06)';
                     case 'retro90':
                         return 'sepia(0.26) contrast(1.24) saturate(1.48) brightness(0.96)';
-                    case 'cat':
-                    case 'bunny':
-                    case 'crown':
-                        return 'brightness(1.1) contrast(1.05) saturate(1.18)';
                     case 'fisheye':
                         return 'contrast(1.12) saturate(1.22)';
                     default:
@@ -448,125 +482,19 @@
                 }
             }
 
-            function drawCharacterOverlay(targetCtx, w, h, characterType) {
+            // Efek Bloom / Soft-Glow Tambahan pada Canvas saat Jepret untuk Filter Glowing & Flawless
+            function applyBeautyGlowPass(targetCtx, sourceCanvas, w, h, filterName) {
+                if (!['flawless', 'glowing', 'glassskin'].includes(filterName)) return;
+
                 targetCtx.save();
-                const cx = w / 2;
-
-                if (characterType === 'cat') {
-                    const earY = h * 0.16;
-                    const earSpread = w * 0.16;
-
-                    targetCtx.beginPath();
-                    targetCtx.moveTo(cx - earSpread - 32, earY + 35);
-                    targetCtx.lineTo(cx - earSpread - 8, earY - 32);
-                    targetCtx.lineTo(cx - earSpread + 28, earY + 25);
-                    targetCtx.closePath();
-                    targetCtx.fillStyle = '#2B090E';
-                    targetCtx.fill();
-                    targetCtx.lineWidth = 3;
-                    targetCtx.strokeStyle = '#D4AF37';
-                    targetCtx.stroke();
-
-                    targetCtx.beginPath();
-                    targetCtx.moveTo(cx - earSpread - 20, earY + 28);
-                    targetCtx.lineTo(cx - earSpread - 6, earY - 16);
-                    targetCtx.lineTo(cx - earSpread + 16, earY + 20);
-                    targetCtx.closePath();
-                    targetCtx.fillStyle = '#FF9EBB';
-                    targetCtx.fill();
-
-                    targetCtx.beginPath();
-                    targetCtx.moveTo(cx + earSpread + 32, earY + 35);
-                    targetCtx.lineTo(cx + earSpread + 8, earY - 32);
-                    targetCtx.lineTo(cx + earSpread - 28, earY + 25);
-                    targetCtx.closePath();
-                    targetCtx.fillStyle = '#2B090E';
-                    targetCtx.fill();
-                    targetCtx.stroke();
-
-                    targetCtx.beginPath();
-                    targetCtx.moveTo(cx + earSpread + 20, earY + 28);
-                    targetCtx.lineTo(cx + earSpread + 6, earY - 16);
-                    targetCtx.lineTo(cx + earSpread - 16, earY + 20);
-                    targetCtx.closePath();
-                    targetCtx.fillStyle = '#FF9EBB';
-                    targetCtx.fill();
-
-                    const noseY = h * 0.56;
-                    targetCtx.fillStyle = '#FF7AA2';
-                    targetCtx.beginPath();
-                    targetCtx.arc(cx, noseY, 7, 0, Math.PI * 2);
-                    targetCtx.fill();
-
-                    targetCtx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-                    targetCtx.lineWidth = 2.2;
-                    targetCtx.beginPath();
-                    targetCtx.moveTo(cx - 28, noseY - 4);
-                    targetCtx.lineTo(cx - 72, noseY - 12);
-                    targetCtx.moveTo(cx - 28, noseY + 6);
-                    targetCtx.lineTo(cx - 72, noseY + 12);
-                    targetCtx.moveTo(cx + 28, noseY - 4);
-                    targetCtx.lineTo(cx + 72, noseY - 12);
-                    targetCtx.moveTo(cx + 28, noseY + 6);
-                    targetCtx.lineTo(cx + 72, noseY + 12);
-                    targetCtx.stroke();
-
-                } else if (characterType === 'bunny') {
-                    const earY = h * 0.14;
-                    const spread = w * 0.13;
-
-                    [-1, 1].forEach(dir => {
-                        targetCtx.save();
-                        targetCtx.translate(cx + dir * spread, earY);
-                        targetCtx.rotate(dir * 0.14);
-
-                        targetCtx.beginPath();
-                        targetCtx.ellipse(0, -15, 18, 48, 0, 0, Math.PI * 2);
-                        targetCtx.fillStyle = '#FFF8F0';
-                        targetCtx.fill();
-                        targetCtx.lineWidth = 3;
-                        targetCtx.strokeStyle = '#FFB3C6';
-                        targetCtx.stroke();
-
-                        targetCtx.beginPath();
-                        targetCtx.ellipse(0, -12, 9, 34, 0, 0, Math.PI * 2);
-                        targetCtx.fillStyle = '#FF8FA3';
-                        targetCtx.fill();
-                        targetCtx.restore();
-                    });
-
-                    const cheekY = h * 0.54;
-                    const gradL = targetCtx.createRadialGradient(cx - 65, cheekY, 2, cx - 65, cheekY, 26);
-                    gradL.addColorStop(0, 'rgba(255, 105, 145, 0.55)');
-                    gradL.addColorStop(1, 'rgba(255, 105, 145, 0)');
-                    targetCtx.fillStyle = gradL;
-                    targetCtx.beginPath();
-                    targetCtx.arc(cx - 65, cheekY, 26, 0, Math.PI * 2);
-                    targetCtx.fill();
-
-                    const gradR = targetCtx.createRadialGradient(cx + 65, cheekY, 2, cx + 65, cheekY, 26);
-                    gradR.addColorStop(0, 'rgba(255, 105, 145, 0.55)');
-                    gradR.addColorStop(1, 'rgba(255, 105, 145, 0)');
-                    targetCtx.fillStyle = gradR;
-                    targetCtx.beginPath();
-                    targetCtx.arc(cx + 65, cheekY, 26, 0, Math.PI * 2);
-                    targetCtx.fill();
-
-                } else if (characterType === 'crown') {
-                    targetCtx.font = `${Math.round(w * 0.13)}px serif`;
-                    targetCtx.textAlign = 'center';
-                    targetCtx.fillText('👑', cx, h * 0.18);
-
-                    targetCtx.font = `${Math.round(w * 0.06)}px serif`;
-                    targetCtx.fillText('✨', cx - w * 0.25, h * 0.24);
-                    targetCtx.fillText('✨', cx + w * 0.25, h * 0.24);
-                    targetCtx.fillText('💫', cx - w * 0.3, h * 0.72);
-                    targetCtx.fillText('💫', cx + w * 0.3, h * 0.72);
-                }
-
+                targetCtx.globalAlpha = filterName === 'glowing' ? 0.28 : 0.22;
+                targetCtx.globalCompositeOperation = 'screen';
+                targetCtx.filter = 'blur(8px) brightness(1.15)';
+                targetCtx.drawImage(sourceCanvas, 0, 0, w, h);
                 targetCtx.restore();
             }
 
+            // 3. Algoritma Efek Kaca Cembung Bulat (Radial Barrel Distortion)
             function renderConvexMirrorEffect(sourceElement, targetCanvas, targetCtx, width, height, mirror) {
                 tempBuffer.width = width;
                 tempBuffer.height = height;
@@ -667,18 +595,9 @@
                 if (liveFxAnimFrame) cancelAnimationFrame(liveFxAnimFrame);
 
                 function loop() {
-                    const isSpecialFx = ['fisheye', 'cat', 'bunny', 'crown'].includes(activeFilter);
-                    if (!isSpecialFx) return;
-
+                    if (activeFilter !== 'fisheye') return;
                     if (video.readyState >= 2) {
-                        if (activeFilter === 'fisheye') {
-                            renderConvexMirrorEffect(video, fxLiveCanvas, fxLiveCtx, 360, 270, isMirrored);
-                        } else {
-                            fxLiveCanvas.width = 480;
-                            fxLiveCanvas.height = 360;
-                            fxLiveCtx.clearRect(0, 0, 480, 360);
-                            drawCharacterOverlay(fxLiveCtx, 480, 360, activeFilter);
-                        }
+                        renderConvexMirrorEffect(video, fxLiveCanvas, fxLiveCtx, 360, 270, isMirrored);
                     }
                     liveFxAnimFrame = requestAnimationFrame(loop);
                 }
@@ -699,8 +618,7 @@
                     video.style.filter = getCanvasFilterString(activeFilter);
                     applyVideoMirrorStyle();
 
-                    const isSpecialFx = ['fisheye', 'cat', 'bunny', 'crown'].includes(activeFilter);
-                    if (isSpecialFx) {
+                    if (activeFilter === 'fisheye') {
                         fxLiveCanvas.classList.remove('hidden');
                         startLiveFxLoop();
                     } else {
@@ -754,9 +672,8 @@
                     drawImageCover(shotCtx, sourceEl, 0, 0, 640, 480, mirrorFlag);
                     shotCtx.filter = 'none';
 
-                    if (['cat', 'bunny', 'crown'].includes(activeFilter)) {
-                        drawCharacterOverlay(shotCtx, 640, 480, activeFilter);
-                    }
+                    // Terapkan efek soft-glowing / kulit mulus tambahan pada hasil akhir
+                    applyBeautyGlowPass(shotCtx, shotCanvas, 640, 480, activeFilter);
                 }
 
                 return shotCanvas;
@@ -851,6 +768,12 @@
                 } else if (themeStyle === 'loveletter') {
                     bgColor = '#FFE4EC';
                     textColor = '#9D174D';
+                } else if (themeStyle === 'scrapbook') {
+                    bgColor = '#F5EBE0';
+                    textColor = '#582F0E';
+                } else if (themeStyle === 'gatsby') {
+                    bgColor = '#0D0B0E';
+                    textColor = '#EAB308';
                 } else if (themeStyle === 'disco') {
                     bgColor = '#090514';
                     textColor = '#38BDF8';
@@ -863,6 +786,12 @@
                 } else if (themeStyle === 'checker') {
                     bgColor = '#1F1F1F';
                     textColor = '#FAF6F0';
+                } else if (themeStyle === 'museum') {
+                    bgColor = '#F8FAFC';
+                    textColor = '#0F172A';
+                } else if (themeStyle === 'cyber') {
+                    bgColor = '#020617';
+                    textColor = '#22D3EE';
                 }
 
                 const stickerPack = stickerSelect.value;
@@ -874,8 +803,8 @@
                 const rows = Math.ceil(slotCount / cols);
 
                 const sideMargin = themeStyle === 'filmstrip' ? 46 : 30;
-                const headerH = ['magazine', 'cinema', 'loveletter'].includes(themeStyle) ? 76 : 28;
-                const footerH = themeStyle === 'polaroid' ? 115 : 98;
+                const headerH = ['magazine', 'cinema', 'loveletter', 'museum'].includes(themeStyle) ? 76 : 28;
+                const footerH = ['polaroid', 'museum'].includes(themeStyle) ? 115 : 98;
                 const gap = themeStyle === 'filmstrip' ? 22 : 18;
 
                 const slotW = cols === 1 ? 380 : 280;
@@ -887,6 +816,9 @@
                 ctx.fillStyle = bgColor;
                 ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+                const isLightBg = ['#FAF6F0', '#FFE4EC', '#F5EBE0', '#F8FAFC'].includes(bgColor);
+
+                // DEKORASI KHUSUS 14 GAYA CETAKAN AESTHETIC
                 if (themeStyle === 'checker') {
                     const sq = 16;
                     ctx.fillStyle = '#FAF6F0';
@@ -899,6 +831,37 @@
                     }
                     ctx.fillStyle = '#240105';
                     ctx.fillRect(16, 16, canvas.width - 32, canvas.height - 32);
+                } else if (themeStyle === 'cyber') {
+                    // Grid Matrix Neon Cyan & Magenta
+                    ctx.strokeStyle = 'rgba(34, 211, 238, 0.18)';
+                    ctx.lineWidth = 1;
+                    for (let gx = 0; gx < canvas.width; gx += 24) {
+                        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, canvas.height); ctx.stroke();
+                    }
+                    for (let gy = 0; gy < canvas.height; gy += 24) {
+                        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(canvas.width, gy); ctx.stroke();
+                    }
+                    ctx.strokeStyle = '#22D3EE';
+                    ctx.lineWidth = 3;
+                    ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
+                } else if (themeStyle === 'gatsby') {
+                    // Art Deco Double Gold Lines & Corner Diamonds
+                    ctx.strokeStyle = '#EAB308';
+                    ctx.lineWidth = 3;
+                    ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
+                    ctx.lineWidth = 1;
+                    ctx.strokeRect(17, 17, canvas.width - 34, canvas.height - 34);
+                } else if (themeStyle === 'museum') {
+                    ctx.fillStyle = '#0F172A';
+                    ctx.textAlign = 'center';
+                    ctx.font = 'bold 18px Georgia, serif';
+                    ctx.fillText('VELVET GALLERY EXHIBITION', canvas.width / 2, 42);
+                    ctx.font = '10px monospace';
+                    ctx.fillStyle = '#64748B';
+                    ctx.fillText('ARCHIVE COLLECTION  •  CURATED BY MUHAMMAD NAUFAL', canvas.width / 2, 60);
+                    ctx.strokeStyle = '#CBD5E1';
+                    ctx.lineWidth = 1.5;
+                    ctx.strokeRect(14, 14, canvas.width - 28, canvas.height - 28);
                 } else if (themeStyle === 'filmstrip') {
                     ctx.fillStyle = '#FAF6F0';
                     const holeW = 14;
@@ -971,7 +934,7 @@
                     ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
                     ctx.setLineDash([]);
                 } else {
-                    ctx.strokeStyle = bgColor === '#FAF6F0' ? '#4A0404' : '#D4AF37';
+                    ctx.strokeStyle = isLightBg ? '#4A0404' : '#D4AF37';
                     ctx.lineWidth = 3;
                     ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
                 }
@@ -986,7 +949,7 @@
                     if (capturedFrames[i]) {
                         ctx.save();
                         ctx.beginPath();
-                        ctx.roundRect(x, y, slotW, slotH, themeStyle === 'filmstrip' ? 4 : 10);
+                        ctx.roundRect(x, y, slotW, slotH, ['filmstrip', 'museum'].includes(themeStyle) ? 3 : 10);
                         ctx.clip();
                         ctx.drawImage(capturedFrames[i], x, y, slotW, slotH);
                         ctx.restore();
@@ -994,6 +957,16 @@
                         ctx.strokeStyle = themeStyle === 'disco' ? '#38BDF8' : 'rgba(212, 175, 55, 0.55)';
                         ctx.lineWidth = 2;
                         ctx.strokeRect(x, y, slotW, slotH);
+
+                        // Washi Tape dekoratif di atas foto untuk gaya Scrapbook
+                        if (themeStyle === 'scrapbook') {
+                            ctx.save();
+                            ctx.fillStyle = 'rgba(217, 119, 6, 0.55)';
+                            ctx.translate(x + slotW / 2, y);
+                            ctx.rotate(-0.05);
+                            ctx.fillRect(-35, -7, 70, 14);
+                            ctx.restore();
+                        }
 
                         if (themeStyle === 'filmstrip') {
                             ctx.fillStyle = '#F59E0B';
@@ -1013,14 +986,10 @@
                             drawHebohStickers(ctx, x, y, slotW, slotH, stickerPack, i);
                         }
                     } else {
-                        ctx.fillStyle = bgColor === '#FAF6F0' || bgColor === '#FFE4EC'
-                            ? 'rgba(74, 4, 4, 0.08)'
-                            : 'rgba(0, 0, 0, 0.35)';
+                        ctx.fillStyle = isLightBg ? 'rgba(74, 4, 4, 0.08)' : 'rgba(0, 0, 0, 0.35)';
                         ctx.fillRect(x, y, slotW, slotH);
 
-                        ctx.strokeStyle = bgColor === '#FAF6F0' || bgColor === '#FFE4EC'
-                            ? 'rgba(74, 4, 4, 0.25)'
-                            : 'rgba(212, 175, 55, 0.35)';
+                        ctx.strokeStyle = isLightBg ? 'rgba(74, 4, 4, 0.25)' : 'rgba(212, 175, 55, 0.35)';
                         ctx.setLineDash([6, 6]);
                         ctx.strokeRect(x, y, slotW, slotH);
                         ctx.setLineDash([]);
@@ -1047,7 +1016,7 @@
                 );
 
                 ctx.font = '12px sans-serif';
-                ctx.fillStyle = bgColor === '#FAF6F0' || bgColor === '#FFE4EC' ? '#6B0F1A' : 'rgba(243, 229, 171, 0.92)';
+                ctx.fillStyle = isLightBg ? '#6B0F1A' : 'rgba(243, 229, 171, 0.92)';
                 const subText = customCaption || new Date().toLocaleDateString('id-ID', {
                     day: '2-digit', month: 'long', year: 'numeric'
                 });
@@ -1166,7 +1135,7 @@
             // Generate QR Code Download ke HP
             btnGenerateQr.addEventListener('click', async () => {
                 btnGenerateQr.disabled = true;
-                btnGenerateQr.innerHTML = '<span>⏳</span><span>Membuat QR...</span>';
+                btnGenerateQr.innerHTML = '<span class="text-xl">⏳</span><span>Membuat QR...</span>';
 
                 try {
                     const response = await fetch("{{ route('photobox.qr.upload') }}", {
@@ -1187,8 +1156,8 @@
                         qrContainer.innerHTML = '';
                         new QRCode(qrContainer, {
                             text: result.download_url,
-                            width: 190,
-                            height: 190,
+                            width: 200,
+                            height: 200,
                             colorDark: "#240105",
                             colorLight: "#FFFFFF",
                             correctLevel: QRCode.CorrectLevel.M
@@ -1203,7 +1172,7 @@
                     alert('Koneksi bermasalah saat membuat QR Code.');
                 } finally {
                     btnGenerateQr.disabled = false;
-                    btnGenerateQr.innerHTML = '<span>📱</span><span>Scan QR ke HP</span>';
+                    btnGenerateQr.innerHTML = '<span class="text-xl">📱</span><span>Scan QR ke HP</span>';
                 }
             });
 
@@ -1241,12 +1210,12 @@
                     } else {
                         alert(result.message || 'Gagal menyimpan foto ke galeri.');
                         btnSaveGallery.disabled = false;
-                        btnSaveGallery.textContent = '✨ Simpan ke Galeri Velvet';
+                        btnSaveGallery.textContent = '✨ Simpan Permanen ke Galeri Akun';
                     }
                 } catch (error) {
                     alert('Terjadi kesalahan koneksi saat menyimpan foto.');
                     btnSaveGallery.disabled = false;
-                    btnSaveGallery.textContent = '✨ Simpan ke Galeri Velvet';
+                    btnSaveGallery.textContent = '✨ Simpan Permanen ke Galeri Akun';
                 }
             });
 
