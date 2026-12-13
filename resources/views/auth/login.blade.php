@@ -22,7 +22,7 @@
                    required
                    autofocus
                    autocomplete="username"
-                   placeholder="muhammad.naufal@gmail.com"
+                   placeholder="masukkan gmail"
                    class="w-full rounded-xl border border-[#4A0404]/30 bg-white px-4 py-3 text-sm text-stone-800 placeholder-stone-400 focus:border-[#D4AF37] focus:ring-[#D4AF37]">
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
@@ -58,11 +58,12 @@
             @endif
         </div>
 
-        <!-- Tombol Login -->
-        <div class="pt-2">
+        <!-- Tombol Login Besar & Mencolok -->
+        <div class="pt-3">
             <button type="submit"
-                    class="w-full py-3.5 px-6 rounded-xl font-bold text-xs uppercase tracking-widest bg-gradient-to-r from-[#4A0404] via-[#6B0F1A] to-[#4A0404] text-[#F3E5AB] border border-[#D4AF37] shadow-lg hover:brightness-110 transition">
-                Masuk ke Studio
+                    class="w-full py-4 sm:py-5 px-6 rounded-2xl font-extrabold text-sm sm:text-base uppercase tracking-widest bg-gradient-to-r from-[#4A0404] via-[#7A101D] to-[#4A0404] text-[#FFF0B3] border-2 border-[#D4AF37] shadow-[0_10px_25px_rgba(74,4,4,0.45)] hover:brightness-110 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2.5">
+                <span>📸</span>
+                <span>Masuk ke Studio</span>
             </button>
         </div>
 
