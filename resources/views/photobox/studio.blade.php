@@ -1,6 +1,6 @@
 <x-app-layout>
-    <div class="min-h-screen bg-[#240105] text-[#FAF6F0] py-8 px-4 sm:px-6 lg:px-8">
-        <div class="max-w-7xl mx-auto">
+    <div class="min-h-screen bg-[#240105] text-[#FAF6F0] py-8 px-4 sm:px-6 lg:px-8 flex flex-col justify-between">
+        <div class="max-w-7xl mx-auto w-full">
             <!-- Header Studio -->
             <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-8 gap-4 border-b border-[#D4AF37]/20 pb-5">
                 <div>
@@ -16,8 +16,8 @@
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                <!-- KOLOM KIRI: KAMERA & KONTROL (7 Kolom) -->
-                <div class="lg:col-span-7 space-y-6">
+                <!-- KOLOM KIRI: KAMERA, TOMBOL AKSI LANGSUNG, & KONTROL (7 Kolom) -->
+                <div class="lg:col-span-7 space-y-5">
                     <!-- Kotak Kamera dengan Rasio Tetap 4:3 Anti-Gepeng -->
                     <div class="relative w-full aspect-[4/3] bg-[#160002] rounded-2xl overflow-hidden border-2 border-[#D4AF37]/40 shadow-2xl">
                         <!-- Video Asli -->
@@ -44,22 +44,49 @@
                              class="pointer-events-none fixed inset-0 bg-white opacity-0 transition-opacity duration-150 z-50"></div>
 
                         <!-- Badge Status Kamera -->
-                        <div class="absolute top-4 left-4 z-20 flex items-center gap-2 bg-[#240105]/80 backdrop-blur-md px-3 py-1.5 rounded-full border border-[#D4AF37]/30">
+                        <div class="absolute top-3 left-3 z-20 flex items-center gap-2 bg-[#240105]/85 backdrop-blur-md px-3 py-1.5 rounded-full border border-[#D4AF37]/30">
                             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
                             <span class="text-[11px] font-medium tracking-wide text-[#F3E5AB]" id="camera-status">Kamera Aktif</span>
                         </div>
 
-                        <!-- Tombol Ganti Kamera Depan/Belakang (Khusus HP) -->
-                        <button type="button" id="btn-switch-camera"
-                                class="absolute top-4 right-4 z-20 bg-[#240105]/80 hover:bg-[#4A0404] text-[#F3E5AB] text-xs px-3 py-1.5 rounded-full border border-[#D4AF37]/30 backdrop-blur-md transition">
-                            🔄 Balik Kamera
+                        <!-- Kontrol Kamera Pojok Kanan Atas: Mirror & Switch Kamera -->
+                        <div class="absolute top-3 right-3 z-20 flex items-center gap-2">
+                            <button type="button" id="btn-toggle-mirror"
+                                    class="bg-[#D4AF37] text-[#240105] font-semibold text-xs px-3 py-1.5 rounded-full border border-[#D4AF37] shadow transition">
+                                🪞 Mirror: ON
+                            </button>
+                            <button type="button" id="btn-switch-camera"
+                                    class="bg-[#240105]/85 hover:bg-[#4A0404] text-[#F3E5AB] text-xs px-3 py-1.5 rounded-full border border-[#D4AF37]/30 backdrop-blur-md transition">
+                                🔄 Balik Kamera
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- TOMBOL AKSI TEPAT DI BAWAH KAMERA: MULAI SESI ATAU PILIH DARI GALERI -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button type="button" id="btn-start-capture"
+                                class="py-3.5 px-5 rounded-2xl font-bold text-xs sm:text-sm uppercase tracking-wider bg-gradient-to-r from-[#D4AF37] via-[#F3E5AB] to-[#D4AF37] text-[#240105] shadow-lg hover:brightness-110 active:scale-[0.99] transition flex items-center justify-center gap-2">
+                            📸 Mulai Sesi Photobox
+                        </button>
+
+                        <button type="button" id="btn-upload-gallery"
+                                class="py-3.5 px-5 rounded-2xl font-bold text-xs sm:text-sm uppercase tracking-wider bg-[#4A0404] hover:bg-[#6B0F1A] text-[#F3E5AB] border border-[#D4AF37]/50 shadow-lg active:scale-[0.99] transition flex items-center justify-center gap-2">
+                            🖼️ Pilih Foto dari Galeri
+                        </button>
+                        <input type="file" id="gallery-file-input" accept="image/*" multiple class="hidden">
+                    </div>
+
+                    <div id="reset-bar" class="hidden">
+                        <button type="button" id="btn-reset-photos"
+                                class="w-full py-2.5 px-4 rounded-xl font-semibold text-xs uppercase tracking-wider border border-[#D4AF37]/40 text-[#F3E5AB] hover:bg-[#4A0404] transition">
+                            ↺ Reset / Hapus Semua Jepretan
                         </button>
                     </div>
 
                     <!-- Pilihan 8 Filter Real-Time -->
                     <div class="bg-[#3B0208]/70 border border-[#D4AF37]/20 rounded-2xl p-4">
                         <label class="block text-xs uppercase tracking-widest text-[#D4AF37] font-semibold mb-3">
-                            1. Pilih Efek Lensa & Filter Kamera
+                            1. Pilih Efek Lensa & Filter
                         </label>
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="filter-buttons">
                             <button type="button" data-filter="none"
@@ -97,28 +124,35 @@
                         </div>
                     </div>
 
-                    <!-- Pilihan Frame Layout, Gaya Desain Strip, & Stiker -->
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <!-- Pilihan Jumlah Strip, Warna Strip, Gaya Cetakan, & Stiker -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div class="bg-[#3B0208]/70 border border-[#D4AF37]/20 rounded-2xl p-4">
-                            <label for="frame_template_id" class="block text-xs uppercase tracking-widest text-[#D4AF37] font-semibold mb-2">
-                                2. Jumlah & Warna Strip
+                            <label for="strip_layout_select" class="block text-xs uppercase tracking-widest text-[#D4AF37] font-semibold mb-2">
+                                2. Jumlah Foto & Warna Strip
                             </label>
-                            <select id="frame_template_id"
+                            <select id="strip_layout_select"
                                     class="w-full rounded-xl bg-[#240105] border border-[#D4AF37]/40 text-[#FAF6F0] text-sm px-3 py-2.5 focus:border-[#D4AF37] focus:ring-[#D4AF37]">
-                                @forelse($templates as $tpl)
-                                    <option value="{{ $tpl->id }}"
-                                            data-slots="{{ $tpl->slot_count ?? 4 }}"
-                                            data-bg="{{ $tpl->background_color ?? '#4A0404' }}"
-                                            data-text="{{ $tpl->text_color ?? '#F3E5AB' }}"
-                                            data-name="{{ $tpl->name }}">
-                                        {{ $tpl->name }} ({{ $tpl->slot_count ?? 4 }} Foto)
-                                    </option>
-                                @empty
-                                    <option value="1" data-slots="4" data-bg="#4A0404" data-text="#F3E5AB" data-name="Royal Maroon 4-Strip">
-                                        Royal Maroon (4 Foto)
-                                    </option>
-                                @endforelse
+                                <option value="4" data-slots="4" data-bg="#4A0404" data-text="#F3E5AB">
+                                    4 Foto (1 Kolom • Royal Maroon)
+                                </option>
+                                <option value="6" data-slots="6" data-bg="#4A0404" data-text="#F3E5AB">
+                                    6 Foto (3 Kiri, 3 Kanan • Royal Maroon)
+                                </option>
+                                <option value="8" data-slots="8" data-bg="#4A0404" data-text="#F3E5AB">
+                                    8 Foto (4 Kiri, 4 Kanan • Royal Maroon)
+                                </option>
+                                <option value="8-obsidian" data-slots="8" data-bg="#140709" data-text="#D4AF37">
+                                    8 Foto (4 Kiri, 4 Kanan • Obsidian Gold)
+                                </option>
+                                <option value="8-cream" data-slots="8" data-bg="#FAF6F0" data-text="#4A0404">
+                                    8 Foto (4 Kiri, 4 Kanan • Champagne Cream)
+                                </option>
+                                <option value="4-blush" data-slots="4" data-bg="#5C1324" data-text="#FADADD">
+                                    4 Foto (1 Kolom • Rose Velvet)
+                                </option>
                             </select>
+                            <!-- Hidden ID template untuk dikirim ke controller -->
+                            <input type="hidden" id="frame_template_id" value="{{ $templates->first()->id ?? 1 }}">
                         </div>
 
                         <div class="bg-[#3B0208]/70 border border-[#D4AF37]/20 rounded-2xl p-4">
@@ -134,51 +168,49 @@
                                 <option value="magazine">📰 Velvet Magazine Cover</option>
                             </select>
                         </div>
+                    </div>
 
-                        <div class="bg-[#3B0208]/70 border border-[#D4AF37]/20 rounded-2xl p-4">
-                            <label for="sticker_id" class="block text-xs uppercase tracking-widest text-[#D4AF37] font-semibold mb-2">
-                                4. Stiker Tambahan
+                    <!-- Stiker & Judul -->
+                    <div class="bg-[#3B0208]/70 border border-[#D4AF37]/20 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label for="sticker_select" class="block text-xs uppercase tracking-widest text-[#D4AF37] font-semibold mb-2">
+                                4. Pilih Stiker Strip
                             </label>
-                            <select id="sticker_id"
+                            <select id="sticker_select"
                                     class="w-full rounded-xl bg-[#240105] border border-[#D4AF37]/40 text-[#FAF6F0] text-sm px-3 py-2.5 focus:border-[#D4AF37] focus:ring-[#D4AF37]">
                                 <option value="" data-emoji="">Tanpa Stiker</option>
+                                <option value="✨" data-emoji="✨">✨ Gold Sparkles</option>
+                                <option value="❤️" data-emoji="❤️">❤️ Velvet Hearts</option>
+                                <option value="🎀" data-emoji="🎀">🎀 Coquette Ribbon</option>
+                                <option value="👑" data-emoji="👑">👑 Royal Crown</option>
+                                <option value="🦋" data-emoji="🦋">🦋 Aesthetic Butterfly</option>
+                                <option value="🧸" data-emoji="🧸">🧸 Cute Teddy</option>
+                                <option value="🍒" data-emoji="🍒">🍒 Sweet Cherry</option>
                                 @foreach($stickers as $sticker)
-                                    <option value="{{ $sticker->id }}" data-emoji="{{ $sticker->icon ?? '✨' }}">
-                                        {{ $sticker->icon ?? '✨' }} {{ $sticker->name }}
-                                    </option>
+                                    @if(!empty($sticker->icon))
+                                        <option value="{{ $sticker->id }}" data-db-id="{{ $sticker->id }}" data-emoji="{{ $sticker->icon }}">
+                                            {{ $sticker->icon }} {{ $sticker->name }}
+                                        </option>
+                                    @endif
                                 @endforeach
                             </select>
                         </div>
-                    </div>
 
-                    <!-- Input Judul & Caption -->
-                    <div class="bg-[#3B0208]/70 border border-[#D4AF37]/20 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label for="photo_title" class="block text-xs uppercase tracking-widest text-[#D4AF37] font-semibold mb-2">
                                 Judul Sesi Foto
                             </label>
-                            <input type="text" id="photo_title" placeholder="Contoh: Velvet Night Out"
+                            <input type="text" id="photo_title" placeholder="Velvet Night Out"
                                    class="w-full rounded-xl bg-[#240105] border border-[#D4AF37]/40 text-[#FAF6F0] text-sm px-3.5 py-2.5 placeholder-[#FAF6F0]/40 focus:border-[#D4AF37] focus:ring-[#D4AF37]">
                         </div>
+
                         <div>
                             <label for="caption_text" class="block text-xs uppercase tracking-widest text-[#D4AF37] font-semibold mb-2">
-                                Teks Bawah Strip (Opsional)
+                                Teks Bawah Strip
                             </label>
-                            <input type="text" id="caption_text" maxlength="45" placeholder="Contoh: Besties Forever • 2026"
+                            <input type="text" id="caption_text" maxlength="45" placeholder="Besties Forever • 2026"
                                    class="w-full rounded-xl bg-[#240105] border border-[#D4AF37]/40 text-[#FAF6F0] text-sm px-3.5 py-2.5 placeholder-[#FAF6F0]/40 focus:border-[#D4AF37] focus:ring-[#D4AF37]">
                         </div>
-                    </div>
-
-                    <!-- Tombol Mulai Foto -->
-                    <div class="flex flex-wrap items-center gap-3">
-                        <button type="button" id="btn-start-capture"
-                                class="flex-1 py-4 px-6 rounded-2xl font-bold text-sm uppercase tracking-widest bg-gradient-to-r from-[#D4AF37] via-[#F3E5AB] to-[#D4AF37] text-[#240105] shadow-lg hover:brightness-110 active:scale-[0.99] transition">
-                            📸 Mulai Sesi Photobox
-                        </button>
-                        <button type="button" id="btn-reset-photos"
-                                class="hidden py-4 px-5 rounded-2xl font-semibold text-xs uppercase tracking-wider border border-[#D4AF37]/40 text-[#F3E5AB] hover:bg-[#4A0404] transition">
-                            ↺ Ulangi
-                        </button>
                     </div>
                 </div>
 
@@ -190,7 +222,7 @@
                     </div>
 
                     <!-- Canvas Hasil Cetakan Strip -->
-                    <div class="w-full flex justify-center bg-[#160002]/80 p-4 rounded-xl border border-[#D4AF37]/15 overflow-auto max-h-[650px]">
+                    <div class="w-full flex justify-center bg-[#160002]/80 p-4 rounded-xl border border-[#D4AF37]/15 overflow-auto max-h-[680px]">
                         <canvas id="photobox-canvas" class="max-w-full h-auto rounded shadow-2xl"></canvas>
                     </div>
 
@@ -208,6 +240,13 @@
                 </div>
             </div>
         </div>
+
+        <!-- FOOTER COPYRIGHT -->
+        <footer class="max-w-7xl mx-auto w-full mt-12 pt-6 border-t border-[#D4AF37]/20 text-center">
+            <p class="text-xs tracking-wider text-[#F3E5AB]/70">
+                &copy; 2026 <span class="text-[#D4AF37] font-semibold">Velvet Maroon Studio</span> • Created by <span class="text-[#FAF6F0] font-semibold">Muhammad Naufal</span>
+            </p>
+        </footer>
     </div>
 
     <script>
@@ -220,7 +259,11 @@
             const ctx = canvas.getContext('2d');
 
             const btnStart = document.getElementById('btn-start-capture');
+            const btnUploadGallery = document.getElementById('btn-upload-gallery');
+            const galleryFileInput = document.getElementById('gallery-file-input');
             const btnReset = document.getElementById('btn-reset-photos');
+            const resetBar = document.getElementById('reset-bar');
+            const btnToggleMirror = document.getElementById('btn-toggle-mirror');
             const btnSwitchCamera = document.getElementById('btn-switch-camera');
             const btnSaveGallery = document.getElementById('btn-save-gallery');
             const btnDownloadLocal = document.getElementById('btn-download-local');
@@ -232,22 +275,45 @@
             const cameraFlash = document.getElementById('camera-flash');
             const progressText = document.getElementById('progress-text');
 
-            const frameSelect = document.getElementById('frame_template_id');
+            const stripLayoutSelect = document.getElementById('strip_layout_select');
+            const frameTemplateIdInput = document.getElementById('frame_template_id');
             const themeStyleSelect = document.getElementById('frame_theme_style');
-            const stickerSelect = document.getElementById('sticker_id');
+            const stickerSelect = document.getElementById('sticker_select');
             const titleInput = document.getElementById('photo_title');
             const captionInput = document.getElementById('caption_text');
 
             let currentStream = null;
             let facingMode = 'user';
+            let isMirrored = true;
             let activeFilter = 'none';
             let capturedFrames = [];
             let isCapturing = false;
             let fisheyeAnimFrame = null;
 
-            // Buffer canvas untuk memproses distorsi kaca cembung
             const tempBuffer = document.createElement('canvas');
             const tempBufferCtx = tempBuffer.getContext('2d', { willReadFrequently: true });
+
+            // Sinkronisasi tampilan mirror pada video
+            function applyVideoMirrorStyle() {
+                if (isMirrored) {
+                    video.classList.add('-scale-x-100');
+                    video.style.transform = 'scaleX(-1)';
+                    btnToggleMirror.textContent = '🪞 Mirror: ON';
+                    btnToggleMirror.classList.add('bg-[#D4AF37]', 'text-[#240105]');
+                    btnToggleMirror.classList.remove('bg-[#240105]/85', 'text-[#F3E5AB]');
+                } else {
+                    video.classList.remove('-scale-x-100');
+                    video.style.transform = 'scaleX(1)';
+                    btnToggleMirror.textContent = '🪞 Mirror: OFF';
+                    btnToggleMirror.classList.remove('bg-[#D4AF37]', 'text-[#240105]');
+                    btnToggleMirror.classList.add('bg-[#240105]/85', 'text-[#F3E5AB]');
+                }
+            }
+
+            btnToggleMirror.addEventListener('click', () => {
+                isMirrored = !isMirrored;
+                applyVideoMirrorStyle();
+            });
 
             // 1. Inisialisasi Kamera WebRTC
             async function initCamera() {
@@ -265,20 +331,15 @@
                         audio: false
                     });
                     video.srcObject = currentStream;
-
-                    if (facingMode === 'user') {
-                        video.classList.add('-scale-x-100');
-                    } else {
-                        video.classList.remove('-scale-x-100');
-                    }
+                    applyVideoMirrorStyle();
                 } catch (err) {
-                    document.getElementById('camera-status').textContent = 'Izin Kamera Ditolak';
-                    alert('Tidak dapat mengakses kamera. Pastikan izin kamera di browser sudah diaktifkan.');
+                    document.getElementById('camera-status').textContent = 'Mode Galeri (Kamera Off)';
                 }
             }
 
             btnSwitchCamera.addEventListener('click', () => {
                 facingMode = (facingMode === 'user') ? 'environment' : 'user';
+                isMirrored = (facingMode === 'user');
                 initCamera();
             });
 
@@ -305,13 +366,12 @@
             }
 
             // 3. Algoritma Efek Kaca Cembung Bulat (Radial Barrel Distortion + Bingkai Cermin Bulat)
-            function renderConvexMirrorEffect(sourceVideo, targetCanvas, targetCtx, width, height, mirror) {
+            function renderConvexMirrorEffect(sourceElement, targetCanvas, targetCtx, width, height, mirror) {
                 tempBuffer.width = width;
                 tempBuffer.height = height;
 
-                // Gambar video dengan center-crop proporsional ke buffer
-                const vw = sourceVideo.videoWidth || 640;
-                const vh = sourceVideo.videoHeight || 480;
+                const vw = sourceElement.videoWidth || sourceElement.naturalWidth || 640;
+                const vh = sourceElement.videoHeight || sourceElement.naturalHeight || 480;
                 const vRatio = vw / vh;
                 const tRatio = width / height;
                 let sx, sy, sWidth, sHeight;
@@ -334,7 +394,7 @@
                     tempBufferCtx.translate(width, 0);
                     tempBufferCtx.scale(-1, 1);
                 }
-                tempBufferCtx.drawImage(sourceVideo, sx, sy, sWidth, sHeight, 0, 0, width, height);
+                tempBufferCtx.drawImage(sourceElement, sx, sy, sWidth, sHeight, 0, 0, width, height);
                 tempBufferCtx.restore();
 
                 const srcData = tempBufferCtx.getImageData(0, 0, width, height);
@@ -345,7 +405,7 @@
                 const cx = width / 2;
                 const cy = height / 2;
                 const maxRadius = Math.min(cx, cy);
-                const strength = 0.58; // Tingkat kecembungan lensa
+                const strength = 0.58;
 
                 for (let y = 0; y < height; y++) {
                     const dy = (y - cy) / maxRadius;
@@ -357,7 +417,6 @@
                         const dstIdx = (y * width + x) * 4;
 
                         if (r2 <= 1.0) {
-                            // Di dalam lingkaran cermin cembung (menggembung di tengah)
                             const factor = 1 - strength * (1 - r2);
                             const srcX = Math.floor(cx + dx * factor * maxRadius);
                             const srcY = Math.floor(cy + dy * factor * maxRadius);
@@ -370,11 +429,10 @@
                                 dst[dstIdx + 3] = 255;
                             }
                         } else {
-                            // Di luar lingkaran cermin -> efek gelap sudut cermin jalan (vignette)
                             const srcIdx = (y * width + x) * 4;
-                            dst[dstIdx] = src[srcIdx] * 0.25;
-                            dst[dstIdx + 1] = src[srcIdx + 1] * 0.12;
-                            dst[dstIdx + 2] = src[srcIdx + 2] * 0.15;
+                            dst[dstIdx] = src[srcIdx] * 0.22;
+                            dst[dstIdx + 1] = src[srcIdx + 1] * 0.1;
+                            dst[dstIdx + 2] = src[srcIdx + 2] * 0.14;
                             dst[dstIdx + 3] = 255;
                         }
                     }
@@ -384,7 +442,7 @@
                 targetCanvas.height = height;
                 targetCtx.putImageData(dstData, 0, 0);
 
-                // Gambar bingkai lingkaran cermin cembung & kilau kaca di atasnya
+                // Bingkai lingkaran cermin cembung & kilauan kaca
                 targetCtx.save();
                 targetCtx.beginPath();
                 targetCtx.arc(cx, cy, maxRadius - 2, 0, Math.PI * 2);
@@ -392,7 +450,6 @@
                 targetCtx.strokeStyle = '#D4AF37';
                 targetCtx.stroke();
 
-                // Kilauan refleksi kaca cembung di kiri atas
                 const grad = targetCtx.createRadialGradient(
                     cx - maxRadius * 0.35, cy - maxRadius * 0.35, 5,
                     cx - maxRadius * 0.35, cy - maxRadius * 0.35, maxRadius * 0.55
@@ -413,14 +470,13 @@
                 function loop() {
                     if (activeFilter !== 'fisheye') return;
                     if (video.readyState >= 2) {
-                        // Resolusi 360x270 untuk live preview agar mulus 60fps di HP maupun laptop
                         renderConvexMirrorEffect(
                             video,
                             fisheyeLiveCanvas,
                             fisheyeLiveCtx,
                             360,
                             270,
-                            facingMode === 'user'
+                            isMirrored
                         );
                     }
                     fisheyeAnimFrame = requestAnimationFrame(loop);
@@ -448,15 +504,15 @@
                         fisheyeLiveCanvas.classList.add('hidden');
                         if (fisheyeAnimFrame) cancelAnimationFrame(fisheyeAnimFrame);
                         video.style.filter = getCanvasFilterString(activeFilter);
-                        video.style.transform = facingMode === 'user' ? 'scaleX(-1)' : 'scaleX(1)';
+                        applyVideoMirrorStyle();
                     }
                 });
             });
 
             // 4. Fungsi Gambar Standar Anti-Gepeng (Center-Crop)
-            function drawImageCover(targetCtx, sourceVideo, x, y, w, h, mirror = true) {
-                const vw = sourceVideo.videoWidth || 640;
-                const vh = sourceVideo.videoHeight || 480;
+            function drawImageCover(targetCtx, sourceElement, x, y, w, h, mirror = true) {
+                const vw = sourceElement.videoWidth || sourceElement.naturalWidth || 640;
+                const vh = sourceElement.videoHeight || sourceElement.naturalHeight || 480;
                 const vRatio = vw / vh;
                 const tRatio = w / h;
 
@@ -478,52 +534,89 @@
                 if (mirror) {
                     targetCtx.translate(x + w, y);
                     targetCtx.scale(-1, 1);
-                    targetCtx.drawImage(sourceVideo, sx, sy, sWidth, sHeight, 0, 0, w, h);
+                    targetCtx.drawImage(sourceElement, sx, sy, sWidth, sHeight, 0, 0, w, h);
                 } else {
-                    targetCtx.drawImage(sourceVideo, sx, sy, sWidth, sHeight, x, y, w, h);
+                    targetCtx.drawImage(sourceElement, sx, sy, sWidth, sHeight, x, y, w, h);
                 }
                 targetCtx.restore();
             }
 
-            // 5. Ambil 1 Jepretan Kamera ke Offscreen Canvas (Resolusi Tinggi 640x480)
-            function captureSingleShot() {
+            // 5. Ambil 1 Jepretan Kamera ke Offscreen Canvas (Resolusi 640x480)
+            function captureSingleShot(sourceEl = video, mirrorFlag = isMirrored) {
                 const shotCanvas = document.createElement('canvas');
                 shotCanvas.width = 640;
                 shotCanvas.height = 480;
                 const shotCtx = shotCanvas.getContext('2d');
 
                 if (activeFilter === 'fisheye') {
-                    renderConvexMirrorEffect(
-                        video,
-                        shotCanvas,
-                        shotCtx,
-                        640,
-                        480,
-                        facingMode === 'user'
-                    );
+                    renderConvexMirrorEffect(sourceEl, shotCanvas, shotCtx, 640, 480, mirrorFlag);
                 } else {
                     shotCtx.filter = getCanvasFilterString(activeFilter);
-                    drawImageCover(shotCtx, video, 0, 0, 640, 480, facingMode === 'user');
+                    drawImageCover(shotCtx, sourceEl, 0, 0, 640, 480, mirrorFlag);
                 }
 
                 return shotCanvas;
             }
 
-            // 6. Render Strip Frame Lengkap dengan Berbagai Gaya Template (Film Strip, Polaroid, Magazine, Sparkle, Royal)
+            // 6. Fitur Pilih Foto dari Galeri Perangkat
+            btnUploadGallery.addEventListener('click', () => {
+                galleryFileInput.click();
+            });
+
+            galleryFileInput.addEventListener('change', async (e) => {
+                const files = Array.from(e.target.files);
+                if (!files.length) return;
+
+                const selectedOpt = stripLayoutSelect.options[stripLayoutSelect.selectedIndex];
+                const maxSlots = parseInt(selectedOpt.dataset.slots || '4', 10);
+
+                // Jika pilihan baru dimulai atau sudah penuh, reset dulu
+                if (capturedFrames.length >= maxSlots) {
+                    capturedFrames = [];
+                }
+
+                for (const file of files) {
+                    if (capturedFrames.length >= maxSlots) break;
+
+                    const img = await new Promise((resolve) => {
+                        const reader = new FileReader();
+                        reader.onload = (ev) => {
+                            const imageObj = new Image();
+                            imageObj.onload = () => resolve(imageObj);
+                            imageObj.src = ev.target.result;
+                        };
+                        reader.readAsDataURL(file);
+                    });
+
+                    // Foto dari galeri tidak di-mirror secara default agar teks/wajah tidak terbalik
+                    const processedFrame = captureSingleShot(img, false);
+                    capturedFrames.push(processedFrame);
+                }
+
+                galleryFileInput.value = '';
+                renderStripCanvas();
+
+                if (capturedFrames.length > 0) {
+                    resetBar.classList.remove('hidden');
+                    actionButtons.classList.remove('hidden');
+                }
+            });
+
+            // 7. Render Strip Frame Lengkap (4 Foto = 1 Kolom; 6 Foto = 3 Kiri 3 Kanan; 8 Foto = 4 Kiri 4 Kanan)
             function renderStripCanvas() {
-                const selectedOpt = frameSelect.options[frameSelect.selectedIndex];
+                const selectedOpt = stripLayoutSelect.options[stripLayoutSelect.selectedIndex];
                 const slotCount = parseInt(selectedOpt.dataset.slots || '4', 10);
                 const themeStyle = themeStyleSelect.value;
 
-                // Tentukan warna dasar berdasarkan tema cetakan
+                // Warna dasar mengikuti pilihan Jumlah & Warna Strip (kecuali tema khusus)
                 let bgColor = selectedOpt.dataset.bg || '#4A0404';
                 let textColor = selectedOpt.dataset.text || '#F3E5AB';
 
                 if (themeStyle === 'filmstrip') {
-                    bgColor = '#141414'; // Hitam rol film negatif 35mm
+                    bgColor = '#141414';
                     textColor = '#F59E0B';
                 } else if (themeStyle === 'polaroid') {
-                    bgColor = '#FAF6F0'; // Putih gading klasik
+                    bgColor = '#FAF6F0';
                     textColor = '#3B0208';
                 } else if (themeStyle === 'magazine') {
                     bgColor = '#2B0106';
@@ -536,28 +629,27 @@
 
                 progressText.textContent = `${capturedFrames.length} / ${slotCount} Foto`;
 
+                // 4 Foto = 1 kolom (4 baris) | 6 Foto = 2 kolom (3 kiri, 3 kanan) | 8 Foto = 2 kolom (4 kiri, 4 kanan)
                 const cols = slotCount > 4 ? 2 : 1;
                 const rows = Math.ceil(slotCount / cols);
 
-                // Ruang margin menyesuaikan tema (misal Film Strip butuh ruang lubang rol di kiri/kanan)
                 const sideMargin = themeStyle === 'filmstrip' ? 46 : 28;
-                const headerH = themeStyle === 'magazine' ? 75 : 24;
+                const headerH = themeStyle === 'magazine' ? 75 : 26;
                 const footerH = themeStyle === 'polaroid' ? 115 : 95;
                 const gap = themeStyle === 'filmstrip' ? 22 : 18;
 
                 const slotW = cols === 1 ? 380 : 280;
-                const slotH = Math.round(slotW * 0.75); // Rasio 4:3 anti-gepeng
+                const slotH = Math.round(slotW * 0.75); // Selalu menjaga rasio 4:3 anti-gepeng
 
                 canvas.width = sideMargin * 2 + cols * slotW + (cols - 1) * gap;
                 canvas.height = headerH + rows * slotH + (rows - 1) * gap + footerH;
 
-                // Isi Latar Belakang Strip
+                // Latar Belakang Strip
                 ctx.fillStyle = bgColor;
                 ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-                // DEKORASI KHUSUS BERDASARKAN GAYA CETAKAN
+                // DEKORASI GAYA CETAKAN
                 if (themeStyle === 'filmstrip') {
-                    // Gambar lubang-lubang rol film 35mm di sisi kiri & kanan
                     ctx.fillStyle = '#FAF6F0';
                     const holeW = 14;
                     const holeH = 20;
@@ -571,7 +663,6 @@
                         ctx.fill();
                     }
                 } else if (themeStyle === 'magazine') {
-                    // Header Sampul Majalah
                     ctx.fillStyle = '#D4AF37';
                     ctx.textAlign = 'center';
                     ctx.font = 'bold 26px Georgia, serif';
@@ -588,16 +679,15 @@
                     ctx.lineTo(canvas.width - sideMargin, 68);
                     ctx.stroke();
                 } else if (themeStyle === 'luxury' || themeStyle === 'sparkle') {
-                    // Bingkai Emas Klasik
-                    ctx.strokeStyle = '#D4AF37';
+                    ctx.strokeStyle = bgColor === '#FAF6F0' ? '#4A0404' : '#D4AF37';
                     ctx.lineWidth = 3;
                     ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
                 }
 
-                // Gambar Setiap Slot Foto
+                // Gambar Setiap Slot Foto (Pengisian Kolom Kiri Dulu Baru Kolom Kanan agar Rapi)
                 for (let i = 0; i < slotCount; i++) {
-                    const colIdx = i % cols;
-                    const rowIdx = Math.floor(i / cols);
+                    const colIdx = Math.floor(i / rows); // 0 = Kolom Kiri (4 foto pertama), 1 = Kolom Kanan (4 foto berikutnya)
+                    const rowIdx = i % rows;
 
                     const x = sideMargin + colIdx * (slotW + gap);
                     const y = headerH + rowIdx * (slotH + gap);
@@ -610,12 +700,10 @@
                         ctx.drawImage(capturedFrames[i], x, y, slotW, slotH);
                         ctx.restore();
 
-                        // Bingkai tiap slot foto
-                        ctx.strokeStyle = themeStyle === 'polaroid' ? 'rgba(59, 2, 8, 0.15)' : 'rgba(212, 175, 55, 0.5)';
+                        ctx.strokeStyle = bgColor === '#FAF6F0' ? 'rgba(74, 4, 4, 0.2)' : 'rgba(212, 175, 55, 0.5)';
                         ctx.lineWidth = 2;
                         ctx.strokeRect(x, y, slotW, slotH);
 
-                        // Nomor Frame Film Strip (01A, 02A, dst.)
                         if (themeStyle === 'filmstrip') {
                             ctx.fillStyle = '#F59E0B';
                             ctx.font = 'bold 10px monospace';
@@ -623,24 +711,24 @@
                             ctx.fillText(`◀ 0${i + 1}A  KODAK VELVET 400`, x + 4, y - 6);
                         }
 
-                        // Ornamen Sparkle & Pita jika tema Sparkle dipilih
                         if (themeStyle === 'sparkle') {
                             ctx.font = '22px serif';
+                            ctx.textAlign = 'left';
                             ctx.fillText('✨', x + 8, y + 26);
                             ctx.fillText('🎀', x + slotW - 32, y + 26);
                         }
 
-                        // Stiker Tambahan di Pojok Kanan Bawah
+                        // Stiker yang dipilih muncul di pojok kanan bawah setiap foto
                         if (stickerEmoji) {
-                            ctx.font = '28px serif';
-                            ctx.fillText(stickerEmoji, x + slotW - 38, y + slotH - 12);
+                            ctx.font = '30px serif';
+                            ctx.textAlign = 'left';
+                            ctx.fillText(stickerEmoji, x + slotW - 40, y + slotH - 12);
                         }
                     } else {
-                        // Placeholder Slot Kosong
-                        ctx.fillStyle = themeStyle === 'polaroid' ? 'rgba(59, 2, 8, 0.08)' : 'rgba(0, 0, 0, 0.35)';
+                        ctx.fillStyle = bgColor === '#FAF6F0' ? 'rgba(74, 4, 4, 0.07)' : 'rgba(0, 0, 0, 0.35)';
                         ctx.fillRect(x, y, slotW, slotH);
 
-                        ctx.strokeStyle = themeStyle === 'polaroid' ? 'rgba(59, 2, 8, 0.25)' : 'rgba(212, 175, 55, 0.35)';
+                        ctx.strokeStyle = bgColor === '#FAF6F0' ? 'rgba(74, 4, 4, 0.25)' : 'rgba(212, 175, 55, 0.35)';
                         ctx.setLineDash([6, 6]);
                         ctx.strokeRect(x, y, slotW, slotH);
                         ctx.setLineDash([]);
@@ -649,6 +737,12 @@
                         ctx.font = '600 14px sans-serif';
                         ctx.textAlign = 'center';
                         ctx.fillText(`POSE #${i + 1}`, x + slotW / 2, y + slotH / 2 + 5);
+
+                        // Pratinjau stiker di slot kosong juga agar langsung terlihat saat dipilih
+                        if (stickerEmoji) {
+                            ctx.font = '24px serif';
+                            ctx.fillText(stickerEmoji, x + slotW - 24, y + slotH - 12);
+                        }
                     }
                 }
 
@@ -664,13 +758,12 @@
                 );
 
                 ctx.font = '12px sans-serif';
-                ctx.fillStyle = themeStyle === 'polaroid' ? '#6B0F1A' : 'rgba(243, 229, 171, 0.9)';
+                ctx.fillStyle = bgColor === '#FAF6F0' ? '#6B0F1A' : 'rgba(243, 229, 171, 0.9)';
                 const subText = customCaption || new Date().toLocaleDateString('id-ID', {
                     day: '2-digit', month: 'long', year: 'numeric'
                 });
                 ctx.fillText(subText, canvas.width / 2, footerStartY + 38);
 
-                // Dekorasi Barcode kecil jika gaya Magazine dipilih
                 if (themeStyle === 'magazine') {
                     ctx.fillStyle = '#D4AF37';
                     const barStartX = canvas.width / 2 - 45;
@@ -681,20 +774,26 @@
                 }
             }
 
-            // 7. Proses Hitung Mundur Otomatis & Ambil Semua Foto
+            // 8. Proses Hitung Mundur Otomatis & Ambil Semua Foto
             function sleep(ms) {
                 return new Promise(resolve => setTimeout(resolve, ms));
             }
 
             async function startPhotoboxSequence() {
                 if (isCapturing) return;
+                if (!currentStream) {
+                    alert('Kamera belum aktif. Silakan izinkan kamera atau gunakan tombol "Pilih Foto dari Galeri".');
+                    return;
+                }
+
                 isCapturing = true;
                 capturedFrames = [];
                 actionButtons.classList.add('hidden');
+                resetBar.classList.add('hidden');
                 btnStart.disabled = true;
                 btnStart.classList.add('opacity-50');
 
-                const selectedOpt = frameSelect.options[frameSelect.selectedIndex];
+                const selectedOpt = stripLayoutSelect.options[stripLayoutSelect.selectedIndex];
                 const totalShots = parseInt(selectedOpt.dataset.slots || '4', 10);
 
                 renderStripCanvas();
@@ -710,7 +809,6 @@
 
                     countdownOverlay.classList.add('hidden');
 
-                    // Efek Flash
                     cameraFlash.classList.remove('opacity-0');
                     cameraFlash.classList.add('opacity-90');
                     setTimeout(() => {
@@ -718,7 +816,7 @@
                         cameraFlash.classList.add('opacity-0');
                     }, 150);
 
-                    const frameImg = captureSingleShot();
+                    const frameImg = captureSingleShot(video, isMirrored);
                     capturedFrames.push(frameImg);
                     renderStripCanvas();
 
@@ -731,7 +829,7 @@
                 btnStart.disabled = false;
                 btnStart.classList.remove('opacity-50');
                 btnStart.textContent = '📸 Foto Ulang Semua';
-                btnReset.classList.remove('hidden');
+                resetBar.classList.remove('hidden');
                 actionButtons.classList.remove('hidden');
             }
 
@@ -740,22 +838,25 @@
             btnReset.addEventListener('click', () => {
                 capturedFrames = [];
                 actionButtons.classList.add('hidden');
-                btnReset.classList.add('hidden');
+                resetBar.classList.add('hidden');
                 btnStart.textContent = '📸 Mulai Sesi Photobox';
                 renderStripCanvas();
             });
 
-            // Perbarui preview secara instan saat opsi diubah
-            frameSelect.addEventListener('change', () => {
-                capturedFrames = [];
-                actionButtons.classList.add('hidden');
+            // Perbarui preview SECARA INSTAN saat Jumlah & Warna Strip, Gaya Cetakan, Stiker, atau Caption diubah
+            stripLayoutSelect.addEventListener('change', () => {
+                const selectedOpt = stripLayoutSelect.options[stripLayoutSelect.selectedIndex];
+                const newMax = parseInt(selectedOpt.dataset.slots || '4', 10);
+                if (capturedFrames.length > newMax) {
+                    capturedFrames = capturedFrames.slice(0, newMax);
+                }
                 renderStripCanvas();
             });
             themeStyleSelect.addEventListener('change', renderStripCanvas);
             stickerSelect.addEventListener('change', renderStripCanvas);
             captionInput.addEventListener('input', renderStripCanvas);
 
-            // 8. Download Lokal Langsung ke HP/Laptop
+            // 9. Download Lokal Langsung ke HP/Laptop
             btnDownloadLocal.addEventListener('click', () => {
                 const link = document.createElement('a');
                 link.download = `VelvetBooth_${Date.now()}.png`;
@@ -763,10 +864,13 @@
                 link.click();
             });
 
-            // 9. Simpan ke Database & Galeri Laravel
+            // 10. Simpan ke Database & Galeri Laravel
             btnSaveGallery.addEventListener('click', async () => {
                 btnSaveGallery.disabled = true;
                 btnSaveGallery.textContent = '⏳ Menyimpan ke Galeri...';
+
+                const selectedStickerOpt = stickerSelect.options[stickerSelect.selectedIndex];
+                const dbStickerId = selectedStickerOpt ? (selectedStickerOpt.dataset.dbId || null) : null;
 
                 try {
                     const response = await fetch("{{ route('photobox.store') }}", {
@@ -778,8 +882,8 @@
                         },
                         body: JSON.stringify({
                             image_data: canvas.toDataURL('image/png'),
-                            frame_template_id: frameSelect.value,
-                            sticker_id: stickerSelect.value || null,
+                            frame_template_id: frameTemplateIdInput.value,
+                            sticker_id: dbStickerId,
                             title: titleInput.value.trim(),
                             caption_text: captionInput.value.trim(),
                             filter_used: activeFilter
