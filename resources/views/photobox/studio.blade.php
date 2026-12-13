@@ -1158,20 +1158,30 @@
                 throw new Error(result.message || 'Gagal menyimpan ke galeri.');
             }
 
-            // 1. Download Langsung + Simpan ke Galeri (Mendukung iPhone Share Sheet & Blob URL)
+            function dataUrlToBlob(dataUrl) {
+                const parts = dataUrl.split(',');
+                const mimeMatch = parts[0].match(/:(.*?);/);
+                const mime = mimeMatch ? mimeMatch[1] : 'image/png';
+                const byteString = atob(parts[1]);
+                const arrayBuffer = new ArrayBuffer(byteString.length);
+                const uint8Array = new Uint8Array(arrayBuffer);
+                for (let i = 0; i < byteString.length; i++) {
+                    uint8Array[i] = byteString.charCodeAt(i);
+                }
+                return new Blob([arrayBuffer], { type: mime });
+            }
+
+            // 1. Download Langsung + Simpan ke Galeri
             btnDownloadLocal.addEventListener('click', async () => {
+                if (btnDownloadLocal.dataset.busy === '1') return;
+                btnDownloadLocal.dataset.busy = '1';
+
                 const dataUrl = canvas.toDataURL('image/png');
                 const fileName = `VelvetBooth_${Date.now()}.png`;
-
-                try {
-                    await persistStripToGallery('direct');
-                } catch (err) {
-                    alert(err.message);
-                }
-
-                const blob = await (await fetch(dataUrl)).blob();
+                const blob = dataUrlToBlob(dataUrl);
                 const file = new File([blob], fileName, { type: 'image/png' });
 
+                let shared = false;
                 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
                 if (isIOS && navigator.canShare && navigator.canShare({ files: [file] })) {
                     try {
@@ -1179,20 +1189,35 @@
                             files: [file],
                             title: 'Velvet Booth Strip'
                         });
-                        return;
+                        shared = true;
                     } catch (shareErr) {
-                        if (shareErr.name === 'AbortError') return;
+                        if (shareErr.name === 'AbortError') {
+                            btnDownloadLocal.dataset.busy = '0';
+                            return;
+                        }
                     }
                 }
 
-                const blobUrl = URL.createObjectURL(blob);
-                const link = document.createElement('a');
-                link.href = blobUrl;
-                link.download = fileName;
-                document.body.appendChild(link);
-                link.click();
-                link.remove();
-                setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
+                if (!shared) {
+                    const blobUrl = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = blobUrl;
+                    link.download = fileName;
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+                    setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+                }
+
+                try {
+                    await persistStripToGallery('direct');
+                } catch (err) {
+                    if (gallerySyncStatus) {
+                        gallerySyncStatus.textContent = 'Unduhan diproses; gagal sinkron ke galeri: ' + err.message;
+                    }
+                } finally {
+                    btnDownloadLocal.dataset.busy = '0';
+                }
             });
 
             // 2. QR Code + Simpan ke Galeri
