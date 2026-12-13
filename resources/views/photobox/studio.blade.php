@@ -29,11 +29,11 @@
                         <canvas id="fx-live-canvas"
                                 class="hidden absolute inset-0 w-full h-full object-cover z-10 pointer-events-none"></canvas>
 
-                        <!-- Overlay Hitungan Mundur -->
+                        <!-- Overlay Hitungan Mundur 7 Detik -->
                         <div id="countdown-overlay"
                              class="hidden absolute inset-0 bg-black/55 backdrop-blur-[2px] flex flex-col items-center justify-center z-30">
                             <span id="countdown-number"
-                                  class="text-8xl sm:text-9xl font-serif font-bold text-[#D4AF37] drop-shadow-lg animate-pulse">3</span>
+                                  class="text-8xl sm:text-9xl font-serif font-bold text-[#D4AF37] drop-shadow-lg animate-pulse">7</span>
                             <span id="shot-indicator"
                                   class="mt-3 text-xs sm:text-sm uppercase tracking-[0.2em] text-[#FAF6F0] bg-[#4A0404]/90 px-5 py-2 rounded-full border border-[#D4AF37]/50">
                                 Pose 1 dari 4
@@ -68,7 +68,7 @@
                         <button type="button" id="btn-start-capture"
                                 class="py-5 px-6 rounded-2xl font-extrabold text-sm sm:text-base uppercase tracking-wider bg-gradient-to-r from-[#D4AF37] via-[#FFF0B3] to-[#D4AF37] text-[#240105] border-2 border-[#FFF0B3] shadow-[0_0_25px_rgba(212,175,55,0.45)] hover:shadow-[0_0_35px_rgba(212,175,55,0.75)] hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-3">
                             <span class="text-2xl">📸</span>
-                            <span>Mulai Sesi Photobox</span>
+                            <span>Mulai Sesi (7 Detik)</span>
                         </button>
 
                         <button type="button" id="btn-upload-gallery"
@@ -276,7 +276,7 @@
                     </div>
                 </div>
 
-                <!-- KOLOM KANAN: PRATINJAU HASIL STRIP CANVAS & PILIHAN DOWNLOAD / SCAN QR BESAR (5 Kolom) -->
+                <!-- KOLOM KANAN: PRATINJAU HASIL STRIP CANVAS & 2 PILIHAN DOWNLOAD / QR (5 Kolom) -->
                 <div class="lg:col-span-5 bg-[#3B0208]/65 border border-[#D4AF37]/25 rounded-2xl p-6 flex flex-col items-center">
                     <div class="w-full flex items-center justify-between mb-4">
                         <span class="text-xs uppercase tracking-widest text-[#D4AF37] font-semibold">Live Strip Preview</span>
@@ -288,29 +288,27 @@
                         <canvas id="photobox-canvas" class="max-w-full h-auto rounded shadow-2xl"></canvas>
                     </div>
 
-                    <!-- 3 PILIHAN AKHIR: SIMPAN GALERI + DUA TOMBOL BESAR MENCOLOK (DOWNLOAD LANGSUNG & SCAN QR) -->
-                    <div id="action-buttons" class="hidden w-full mt-5 space-y-3.5">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <!-- HANYA 2 PILIHAN UTAMA: DOWNLOAD LANGSUNG & QR CODE (Keduanya otomatis masuk ke Galeri & Admin) -->
+                    <div id="action-buttons" class="hidden w-full mt-5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <button type="button" id="btn-download-local"
-                                    class="py-4 px-5 rounded-2xl font-extrabold text-xs sm:text-sm uppercase tracking-wider bg-gradient-to-r from-[#D4AF37] via-[#FFF0B3] to-[#D4AF37] text-[#240105] border-2 border-[#FFF0B3] shadow-[0_0_20px_rgba(212,175,55,0.45)] hover:shadow-[0_0_30px_rgba(212,175,55,0.75)] hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2.5">
+                                    class="py-4 px-5 rounded-2xl font-extrabold text-xs sm:text-sm uppercase tracking-wider bg-gradient-to-r from-[#D4AF37] via-[#FFF0B3] to-[#D4AF37] text-[#240105] border-2 border-[#FFF0B3] shadow-[0_0_22px_rgba(212,175,55,0.45)] hover:shadow-[0_0_32px_rgba(212,175,55,0.75)] hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2.5">
                                 <span class="text-xl">⬇️</span>
                                 <span>Download Langsung</span>
                             </button>
 
                             <button type="button" id="btn-generate-qr"
-                                    class="py-4 px-5 rounded-2xl font-extrabold text-xs sm:text-sm uppercase tracking-wider bg-gradient-to-r from-[#6B0F1A] via-[#9E1B2B] to-[#6B0F1A] text-[#FAF6F0] border-2 border-[#D4AF37] shadow-[0_0_20px_rgba(212,175,55,0.35)] hover:brightness-110 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2.5">
+                                    class="py-4 px-5 rounded-2xl font-extrabold text-xs sm:text-sm uppercase tracking-wider bg-gradient-to-r from-[#6B0F1A] via-[#9E1B2B] to-[#6B0F1A] text-[#FAF6F0] border-2 border-[#D4AF37] shadow-[0_0_22px_rgba(212,175,55,0.35)] hover:brightness-110 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2.5">
                                 <span class="text-xl">📱</span>
-                                <span>Scan QR ke HP</span>
+                                <span>QR Code</span>
                             </button>
                         </div>
-
-                        <button type="button" id="btn-save-gallery"
-                                class="w-full py-3.5 px-5 rounded-xl font-bold text-xs uppercase tracking-widest border border-[#D4AF37]/50 bg-[#240105]/90 text-[#F3E5AB] hover:bg-[#4A0404] transition">
-                            ✨ Simpan Permanen ke Galeri Akun
-                        </button>
+                        <p id="gallery-sync-status" class="mt-2.5 text-[11px] text-center text-[#F3E5AB]/80">
+                            Otomatis tersimpan ke Galeri & Galeri Admin saat diunduh atau dibuatkan QR.
+                        </p>
                     </div>
 
-                    <!-- KOTAK QR CODE DOWNLOAD (Muncul saat tombol Scan QR diklik) -->
+                    <!-- KOTAK QR CODE DOWNLOAD -->
                     <div id="qr-download-box" class="hidden w-full mt-5 bg-[#240105] border-2 border-[#D4AF37] rounded-2xl p-5 text-center shadow-2xl">
                         <div class="flex items-center justify-between mb-2">
                             <span class="text-[11px] uppercase tracking-widest text-[#D4AF37] font-bold">Scan Barcode Download</span>
@@ -354,13 +352,13 @@
             const resetBar = document.getElementById('reset-bar');
             const btnToggleMirror = document.getElementById('btn-toggle-mirror');
             const btnSwitchCamera = document.getElementById('btn-switch-camera');
-            const btnSaveGallery = document.getElementById('btn-save-gallery');
             const btnDownloadLocal = document.getElementById('btn-download-local');
             const btnGenerateQr = document.getElementById('btn-generate-qr');
             const qrDownloadBox = document.getElementById('qr-download-box');
             const btnCloseQr = document.getElementById('btn-close-qr');
             const qrContainer = document.getElementById('qrcode-container');
             const actionButtons = document.getElementById('action-buttons');
+            const gallerySyncStatus = document.getElementById('gallery-sync-status');
 
             const countdownOverlay = document.getElementById('countdown-overlay');
             const countdownNumber = document.getElementById('countdown-number');
@@ -382,6 +380,7 @@
             let capturedFrames = [];
             let isCapturing = false;
             let liveFxAnimFrame = null;
+            let hasSavedCurrentSession = false;
 
             const tempBuffer = document.createElement('canvas');
             const tempBufferCtx = tempBuffer.getContext('2d', { willReadFrequently: true });
@@ -396,6 +395,13 @@
                 y2k: ['🪩', '⚡', '🎧', '💿', '🔥', '👾', '🌈', '⭐'],
                 cute: ['🧸', '🐱', '🐰', '🐾', '🍭', '💕', '🐣', '🌟']
             };
+
+            function resetSessionSaveFlag() {
+                hasSavedCurrentSession = false;
+                if (gallerySyncStatus) {
+                    gallerySyncStatus.textContent = 'Otomatis tersimpan ke Galeri & Galeri Admin saat diunduh atau dibuatkan QR.';
+                }
+            }
 
             function applyVideoMirrorStyle() {
                 if (isMirrored) {
@@ -445,17 +451,13 @@
                 initCamera();
             });
 
-            // 2. Pengaturan Filter Beauty, Kulit Mulus & Glowing
             function getCanvasFilterString(filterName) {
                 switch (filterName) {
                     case 'flawless':
-                        // Efek kulit mulus halus (soft blur halus + cerah merata)
                         return 'brightness(1.13) contrast(1.03) saturate(1.14) blur(0.65px)';
                     case 'glowing':
-                        // Efek radiant glow bercahaya
                         return 'brightness(1.18) contrast(1.06) saturate(1.24) blur(0.4px)';
                     case 'glassskin':
-                        // Efek Korean peach glass skin bening merona
                         return 'brightness(1.16) contrast(1.04) sepia(0.12) hue-rotate(-10deg) saturate(1.26) blur(0.5px)';
                     case 'bright':
                         return 'brightness(1.25) contrast(1.08) saturate(1.12)';
@@ -482,7 +484,6 @@
                 }
             }
 
-            // Efek Bloom / Soft-Glow Tambahan pada Canvas saat Jepret untuk Filter Glowing & Flawless
             function applyBeautyGlowPass(targetCtx, sourceCanvas, w, h, filterName) {
                 if (!['flawless', 'glowing', 'glassskin'].includes(filterName)) return;
 
@@ -494,7 +495,6 @@
                 targetCtx.restore();
             }
 
-            // 3. Algoritma Efek Kaca Cembung Bulat (Radial Barrel Distortion)
             function renderConvexMirrorEffect(sourceElement, targetCanvas, targetCtx, width, height, mirror) {
                 tempBuffer.width = width;
                 tempBuffer.height = height;
@@ -671,8 +671,6 @@
                     shotCtx.filter = getCanvasFilterString(activeFilter);
                     drawImageCover(shotCtx, sourceEl, 0, 0, 640, 480, mirrorFlag);
                     shotCtx.filter = 'none';
-
-                    // Terapkan efek soft-glowing / kulit mulus tambahan pada hasil akhir
                     applyBeautyGlowPass(shotCtx, shotCanvas, 640, 480, activeFilter);
                 }
 
@@ -713,6 +711,7 @@
 
                 galleryFileInput.value = '';
                 qrDownloadBox.classList.add('hidden');
+                resetSessionSaveFlag();
                 renderStripCanvas();
 
                 if (capturedFrames.length > 0) {
@@ -818,7 +817,6 @@
 
                 const isLightBg = ['#FAF6F0', '#FFE4EC', '#F5EBE0', '#F8FAFC'].includes(bgColor);
 
-                // DEKORASI KHUSUS 14 GAYA CETAKAN AESTHETIC
                 if (themeStyle === 'checker') {
                     const sq = 16;
                     ctx.fillStyle = '#FAF6F0';
@@ -832,7 +830,6 @@
                     ctx.fillStyle = '#240105';
                     ctx.fillRect(16, 16, canvas.width - 32, canvas.height - 32);
                 } else if (themeStyle === 'cyber') {
-                    // Grid Matrix Neon Cyan & Magenta
                     ctx.strokeStyle = 'rgba(34, 211, 238, 0.18)';
                     ctx.lineWidth = 1;
                     for (let gx = 0; gx < canvas.width; gx += 24) {
@@ -845,7 +842,6 @@
                     ctx.lineWidth = 3;
                     ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
                 } else if (themeStyle === 'gatsby') {
-                    // Art Deco Double Gold Lines & Corner Diamonds
                     ctx.strokeStyle = '#EAB308';
                     ctx.lineWidth = 3;
                     ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
@@ -958,7 +954,6 @@
                         ctx.lineWidth = 2;
                         ctx.strokeRect(x, y, slotW, slotH);
 
-                        // Washi Tape dekoratif di atas foto untuk gaya Scrapbook
                         if (themeStyle === 'scrapbook') {
                             ctx.save();
                             ctx.fillStyle = 'rgba(217, 119, 6, 0.55)';
@@ -1045,6 +1040,7 @@
 
                 isCapturing = true;
                 capturedFrames = [];
+                resetSessionSaveFlag();
                 actionButtons.classList.add('hidden');
                 qrDownloadBox.classList.add('hidden');
                 resetBar.classList.add('hidden');
@@ -1060,9 +1056,9 @@
                     countdownOverlay.classList.remove('hidden');
                     shotIndicator.textContent = `Pose ${shot} dari ${totalShots}`;
 
-                    for (let count = 3; count >= 1; count--) {
+                    for (let count = 7; count >= 1; count--) {
                         countdownNumber.textContent = count;
-                        await sleep(850);
+                        await sleep(900);
                     }
 
                     countdownOverlay.classList.add('hidden');
@@ -1086,7 +1082,7 @@
                 isCapturing = false;
                 btnStart.disabled = false;
                 btnStart.classList.remove('opacity-50');
-                btnStart.innerHTML = '<span class="text-2xl">📸</span><span>Foto Ulang Semua</span>';
+                btnStart.innerHTML = '<span class="text-2xl">📸</span><span>Foto Ulang (7 Detik)</span>';
                 resetBar.classList.remove('hidden');
                 actionButtons.classList.remove('hidden');
             }
@@ -1095,10 +1091,11 @@
 
             btnReset.addEventListener('click', () => {
                 capturedFrames = [];
+                resetSessionSaveFlag();
                 actionButtons.classList.add('hidden');
                 qrDownloadBox.classList.add('hidden');
                 resetBar.classList.add('hidden');
-                btnStart.innerHTML = '<span class="text-2xl">📸</span><span>Mulai Sesi Photobox</span>';
+                btnStart.innerHTML = '<span class="text-2xl">📸</span><span>Mulai Sesi (7 Detik)</span>';
                 renderStripCanvas();
             });
 
@@ -1109,35 +1106,80 @@
                     capturedFrames = capturedFrames.slice(0, newMax);
                 }
                 qrDownloadBox.classList.add('hidden');
+                resetSessionSaveFlag();
                 renderStripCanvas();
             });
             themeStyleSelect.addEventListener('change', () => {
                 qrDownloadBox.classList.add('hidden');
+                resetSessionSaveFlag();
                 renderStripCanvas();
             });
             stickerSelect.addEventListener('change', () => {
                 qrDownloadBox.classList.add('hidden');
+                resetSessionSaveFlag();
                 renderStripCanvas();
             });
             captionInput.addEventListener('input', () => {
                 qrDownloadBox.classList.add('hidden');
+                resetSessionSaveFlag();
                 renderStripCanvas();
             });
 
-            // Download Langsung ke Perangkat
-            btnDownloadLocal.addEventListener('click', () => {
+            async function persistStripToGallery(sourceAction) {
+                if (hasSavedCurrentSession) return true;
+
+                const response = await fetch("{{ route('photobox.store') }}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        image_data: canvas.toDataURL('image/png'),
+                        frame_template_id: frameTemplateIdInput.value,
+                        sticker_id: null,
+                        title: titleInput.value.trim(),
+                        caption_text: captionInput.value.trim(),
+                        filter_used: activeFilter,
+                        source_action: sourceAction
+                    })
+                });
+
+                const result = await response.json();
+                if (response.ok && result.success) {
+                    hasSavedCurrentSession = true;
+                    if (gallerySyncStatus) {
+                        gallerySyncStatus.textContent = '✓ Tersimpan ke Galeri & Galeri Admin.';
+                    }
+                    return true;
+                }
+
+                throw new Error(result.message || 'Gagal menyimpan ke galeri.');
+            }
+
+            // 1. Download Langsung + Otomatis Masuk ke Galeri & Galeri Admin
+            btnDownloadLocal.addEventListener('click', async () => {
+                const dataUrl = canvas.toDataURL('image/png');
                 const link = document.createElement('a');
                 link.download = `VelvetBooth_${Date.now()}.png`;
-                link.href = canvas.toDataURL('image/png');
+                link.href = dataUrl;
                 link.click();
+
+                try {
+                    await persistStripToGallery('direct');
+                } catch (err) {
+                    alert(err.message);
+                }
             });
 
-            // Generate QR Code Download ke HP
+            // 2. QR Code + Otomatis Masuk ke Galeri & Galeri Admin
             btnGenerateQr.addEventListener('click', async () => {
                 btnGenerateQr.disabled = true;
                 btnGenerateQr.innerHTML = '<span class="text-xl">⏳</span><span>Membuat QR...</span>';
 
                 try {
+                    const dataUrl = canvas.toDataURL('image/png');
                     const response = await fetch("{{ route('photobox.qr.upload') }}", {
                         method: 'POST',
                         headers: {
@@ -1146,7 +1188,7 @@
                             'Accept': 'application/json'
                         },
                         body: JSON.stringify({
-                            image_data: canvas.toDataURL('image/png')
+                            image_data: dataUrl
                         })
                     });
 
@@ -1165,58 +1207,21 @@
 
                         qrDownloadBox.classList.remove('hidden');
                         qrDownloadBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+                        await persistStripToGallery('qr');
                     } else {
                         alert('Gagal membuat QR Code unduhan.');
                     }
                 } catch (err) {
-                    alert('Koneksi bermasalah saat membuat QR Code.');
+                    alert('Koneksi bermasalah saat memproses QR Code.');
                 } finally {
                     btnGenerateQr.disabled = false;
-                    btnGenerateQr.innerHTML = '<span class="text-xl">📱</span><span>Scan QR ke HP</span>';
+                    btnGenerateQr.innerHTML = '<span class="text-xl">📱</span><span>QR Code</span>';
                 }
             });
 
             btnCloseQr.addEventListener('click', () => {
                 qrDownloadBox.classList.add('hidden');
-            });
-
-            // Simpan ke Database & Galeri Laravel
-            btnSaveGallery.addEventListener('click', async () => {
-                btnSaveGallery.disabled = true;
-                btnSaveGallery.textContent = '⏳ Menyimpan ke Galeri...';
-
-                try {
-                    const response = await fetch("{{ route('photobox.store') }}", {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                            'Accept': 'application/json'
-                        },
-                        body: JSON.stringify({
-                            image_data: canvas.toDataURL('image/png'),
-                            frame_template_id: frameTemplateIdInput.value,
-                            sticker_id: null,
-                            title: titleInput.value.trim(),
-                            caption_text: captionInput.value.trim(),
-                            filter_used: activeFilter
-                        })
-                    });
-
-                    const result = await response.json();
-
-                    if (response.ok && result.success) {
-                        window.location.href = result.redirect_url;
-                    } else {
-                        alert(result.message || 'Gagal menyimpan foto ke galeri.');
-                        btnSaveGallery.disabled = false;
-                        btnSaveGallery.textContent = '✨ Simpan Permanen ke Galeri Akun';
-                    }
-                } catch (error) {
-                    alert('Terjadi kesalahan koneksi saat menyimpan foto.');
-                    btnSaveGallery.disabled = false;
-                    btnSaveGallery.textContent = '✨ Simpan Permanen ke Galeri Akun';
-                }
             });
 
             initCamera();

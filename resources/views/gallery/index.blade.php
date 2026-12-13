@@ -8,7 +8,7 @@
                         {{ Auth::user()->role === 'admin' ? '👑 Admin Master Archive' : 'Velvet Maroon Archive' }}
                     </span>
                     <h1 class="text-2xl sm:text-3xl font-serif font-bold text-[#FAF6F0] mt-1">
-                        {{ Auth::user()->role === 'admin' ? 'Semua Koleksi Foto Studio' : 'Galeri Foto Saya' }}
+                        {{ Auth::user()->role === 'admin' ? 'Semua Koleksi Foto & Unduhan' : 'Galeri Foto Saya' }}
                     </h1>
                 </div>
                 <div class="flex items-center gap-3">
@@ -32,7 +32,7 @@
                     <div class="text-5xl mb-4">🎞️</div>
                     <h2 class="text-xl font-serif font-bold text-[#F3E5AB]">Belum Ada Strip Foto Tersimpan</h2>
                     <p class="text-sm text-[#FAF6F0]/75 mt-2 mb-6">
-                        Mulai sesi pemotretan di studio dan klik tombol <strong>Simpan Permanen ke Galeri Akun</strong> agar hasil fotomu tersimpan di sini.
+                        Mulai sesi foto 7 detik di studio lalu klik <strong>Download Langsung</strong> atau <strong>QR Code</strong> agar foto otomatis masuk ke galeri.
                     </p>
                     <a href="{{ route('photobox.index') }}"
                        class="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl font-extrabold text-xs uppercase tracking-widest bg-gradient-to-r from-[#D4AF37] via-[#FFF0B3] to-[#D4AF37] text-[#240105] shadow-lg hover:scale-[1.02] transition">
@@ -45,7 +45,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                     @foreach ($photos as $photo)
                         @php
-                            $imageUrl = \Illuminate\Support\Str::startsWith($photo->image_path, ['http://', 'https://', 'data:'])
+                            $imageUrl = \Illuminate\Support\Str::startsWith($photo->image_path, ['http://', 'https://', 'data:image/'])
                                 ? $photo->image_path
                                 : asset('storage/' . $photo->image_path);
                         @endphp

@@ -1,6 +1,6 @@
 <x-app-layout>
     @php
-        $imageUrl = \Illuminate\Support\Str::startsWith($photo->image_path, ['http://', 'https://', 'data:'])
+        $imageUrl = \Illuminate\Support\Str::startsWith($photo->image_path, ['http://', 'https://', 'data:image/'])
             ? $photo->image_path
             : asset('storage/' . $photo->image_path);
     @endphp
