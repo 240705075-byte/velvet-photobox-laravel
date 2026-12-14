@@ -10,29 +10,23 @@
                     <span class="text-xs uppercase tracking-[0.25em] text-[#D4AF37] font-semibold">Velvet Maroon Studio</span>
                     <h1 class="text-2xl sm:text-3xl font-serif font-bold text-[#FAF6F0] mt-1">Private Luxury Photobox</h1>
                 </div>
-                <div class="flex items-center gap-3">
-                    <a href="{{ route('gallery.index') }}"
-                       class="px-4 py-2.5 rounded-xl text-xs font-semibold tracking-wider uppercase border border-[#D4AF37]/40 text-[#F3E5AB] hover:bg-[#D4AF37] hover:text-[#240105] transition">
-                        Lihat Galeri Saya
-                    </a>
-                </div>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                <!-- KOLOM KIRI: KAMERA, TOMBOL BESAR MENCOLOK, & KONTROL (7 Kolom) -->
+                <!-- KOLOM KIRI: KAMERA, TOMBOL AKSI & KONTROL (7 Kolom) -->
                 <div class="lg:col-span-7 space-y-6">
-                    <!-- Kotak Kamera dengan Rasio Tetap 4:3 Anti-Gepeng -->
-                    <div class="relative w-full aspect-[4/3] bg-[#160002] rounded-2xl overflow-hidden border-2 border-[#D4AF37]/50 shadow-2xl">
+                    <!-- Kotak Kamera 4:3 -->
+                    <div class="relative w-full aspect-[4/3] bg-[#160002] rounded-2xl overflow-hidden border-2 border-[#D4AF37]/50">
                         <video id="webcam" autoplay playsinline muted
                                class="w-full h-full object-cover transform -scale-x-100 transition-transform duration-150"></video>
 
                         <!-- Overlay Hitungan Mundur 7 Detik -->
                         <div id="countdown-overlay"
-                             class="hidden absolute inset-0 bg-black/55 backdrop-blur-[2px] flex flex-col items-center justify-center z-30">
+                             class="hidden absolute inset-0 bg-black/60 flex flex-col items-center justify-center z-30">
                             <span id="countdown-number"
-                                  class="text-8xl sm:text-9xl font-serif font-bold text-[#D4AF37] drop-shadow-lg animate-pulse">7</span>
+                                  class="text-8xl sm:text-9xl font-serif font-bold text-[#D4AF37]">7</span>
                             <span id="shot-indicator"
-                                  class="mt-3 text-xs sm:text-sm uppercase tracking-[0.2em] text-[#FAF6F0] bg-[#4A0404]/90 px-5 py-2 rounded-full border border-[#D4AF37]/50">
+                                  class="mt-3 text-xs sm:text-sm uppercase tracking-[0.2em] text-[#FAF6F0] bg-[#4A0404] px-5 py-2 rounded-full border border-[#D4AF37]/50">
                                 Pose 1 dari 4
                             </span>
                         </div>
@@ -42,34 +36,34 @@
                              class="pointer-events-none fixed inset-0 bg-white opacity-0 transition-opacity duration-150 z-50"></div>
 
                         <!-- Badge Status Kamera -->
-                        <div class="absolute top-3 left-3 z-20 flex items-center gap-2 bg-[#240105]/85 backdrop-blur-md px-3 py-1.5 rounded-full border border-[#D4AF37]/30">
-                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                        <div class="absolute top-3 left-3 z-20 flex items-center gap-2 bg-[#240105]/90 px-3 py-1.5 rounded-full border border-[#D4AF37]/30">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
                             <span class="text-[11px] font-medium tracking-wide text-[#F3E5AB]" id="camera-status">Kamera Aktif</span>
                         </div>
 
-                        <!-- Kontrol Kamera Pojok Kanan Atas: Mirror & Switch Kamera -->
+                        <!-- Kontrol Kamera Pojok Kanan Atas -->
                         <div class="absolute top-3 right-3 z-20 flex items-center gap-2">
                             <button type="button" id="btn-toggle-mirror"
-                                    class="bg-[#D4AF37] text-[#240105] font-semibold text-xs px-3 py-1.5 rounded-full border border-[#D4AF37] shadow transition">
+                                    class="bg-[#D4AF37] text-[#240105] font-semibold text-xs px-3 py-1.5 rounded-full border border-[#D4AF37] transition">
                                 🪞 Mirror: ON
                             </button>
                             <button type="button" id="btn-switch-camera"
-                                    class="bg-[#240105]/85 hover:bg-[#4A0404] text-[#F3E5AB] text-xs px-3 py-1.5 rounded-full border border-[#D4AF37]/30 backdrop-blur-md transition">
+                                    class="bg-[#240105]/90 hover:bg-[#4A0404] text-[#F3E5AB] text-xs px-3 py-1.5 rounded-full border border-[#D4AF37]/30 transition">
                                 🔄 Balik Kamera
                             </button>
                         </div>
                     </div>
 
-                    <!-- DUA TOMBOL AKSI SUPER BESAR & MENCOLOK TEPAT DI BAWAH KAMERA -->
+                    <!-- DUA TOMBOL AKSI UTAMA -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <button type="button" id="btn-start-capture"
-                                class="py-5 px-6 rounded-2xl font-extrabold text-sm sm:text-base uppercase tracking-wider bg-gradient-to-r from-[#D4AF37] via-[#FFF0B3] to-[#D4AF37] text-[#240105] border-2 border-[#FFF0B3] shadow-[0_0_25px_rgba(212,175,55,0.45)] hover:shadow-[0_0_35px_rgba(212,175,55,0.75)] hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-3">
+                                class="py-4 px-6 rounded-2xl font-extrabold text-sm sm:text-base uppercase tracking-wider bg-gradient-to-r from-[#D4AF37] via-[#FFF0B3] to-[#D4AF37] text-[#240105] border-2 border-[#FFF0B3] hover:brightness-105 active:scale-[0.99] transition flex items-center justify-center gap-3">
                             <span class="text-2xl">📸</span>
                             <span>Mulai Sesi (7 Detik)</span>
                         </button>
 
                         <button type="button" id="btn-upload-gallery"
-                                class="py-5 px-6 rounded-2xl font-extrabold text-sm sm:text-base uppercase tracking-wider bg-gradient-to-r from-[#6B0F1A] via-[#8E1626] to-[#6B0F1A] text-[#FAF6F0] border-2 border-[#D4AF37] shadow-[0_0_20px_rgba(142,22,38,0.55)] hover:brightness-110 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-3">
+                                class="py-4 px-6 rounded-2xl font-extrabold text-sm sm:text-base uppercase tracking-wider bg-gradient-to-r from-[#6B0F1A] via-[#8E1626] to-[#6B0F1A] text-[#FAF6F0] border-2 border-[#D4AF37] hover:brightness-110 active:scale-[0.99] transition flex items-center justify-center gap-3">
                             <span class="text-2xl">🖼️</span>
                             <span>Pilih Foto dari Galeri</span>
                         </button>
@@ -83,8 +77,8 @@
                         </button>
                     </div>
 
-                    <!-- Pilihan 14 Filter Glowing, Kulit Mulus & Aesthetic Tone -->
-                    <div class="bg-[#3B0208]/75 border border-[#D4AF37]/25 rounded-2xl p-4">
+                    <!-- 14 Filter Beauty & Tone -->
+                    <div class="bg-[#3B0208]/80 border border-[#D4AF37]/25 rounded-2xl p-4">
                         <div class="flex items-center justify-between mb-3">
                             <label class="block text-xs uppercase tracking-widest text-[#D4AF37] font-semibold">
                                 1. Pilih Filter Glowing, Kulit Mulus & Lensa
@@ -97,63 +91,63 @@
                                 Normal
                             </button>
                             <button type="button" data-filter="flawless"
-                                    class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/70 text-[#FAF6F0] hover:border-[#D4AF37] transition">
+                                    class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/80 text-[#FAF6F0] hover:border-[#D4AF37] transition">
                                 ✨ Kulit Mulus
                             </button>
                             <button type="button" data-filter="glowing"
-                                    class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/70 text-[#FAF6F0] hover:border-[#D4AF37] transition">
+                                    class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/80 text-[#FAF6F0] hover:border-[#D4AF37] transition">
                                 🌟 Radiant Glow
                             </button>
                             <button type="button" data-filter="glassskin"
-                                    class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/70 text-[#FAF6F0] hover:border-[#D4AF37] transition">
+                                    class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/80 text-[#FAF6F0] hover:border-[#D4AF37] transition">
                                 🍑 Peach Glass Skin
                             </button>
                             <button type="button" data-filter="bright"
-                                    class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/70 text-[#FAF6F0] hover:border-[#D4AF37] transition">
+                                    class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/80 text-[#FAF6F0] hover:border-[#D4AF37] transition">
                                 ☀️ Bright Studio
                             </button>
                             <button type="button" data-filter="natural"
-                                    class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/70 text-[#FAF6F0] hover:border-[#D4AF37] transition">
+                                    class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/80 text-[#FAF6F0] hover:border-[#D4AF37] transition">
                                 🌿 Natural Fresh
                             </button>
                             <button type="button" data-filter="fisheye"
-                                    class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/70 text-[#FAF6F0] hover:border-[#D4AF37] transition">
+                                    class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/80 text-[#FAF6F0] hover:border-[#D4AF37] transition">
                                 🔮 Kaca Cembung
                             </button>
                             <button type="button" data-filter="champagne"
-                                    class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/70 text-[#FAF6F0] hover:border-[#D4AF37] transition">
+                                    class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/80 text-[#FAF6F0] hover:border-[#D4AF37] transition">
                                 🥂 Champagne Glow
                             </button>
                             <button type="button" data-filter="vintage"
-                                    class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/70 text-[#FAF6F0] hover:border-[#D4AF37] transition">
+                                    class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/80 text-[#FAF6F0] hover:border-[#D4AF37] transition">
                                 🎞️ Velvet Warm
                             </button>
                             <button type="button" data-filter="rose"
-                                    class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/70 text-[#FAF6F0] hover:border-[#D4AF37] transition">
+                                    class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/80 text-[#FAF6F0] hover:border-[#D4AF37] transition">
                                 🌸 Rosé Blush
                             </button>
                             <button type="button" data-filter="sunset"
-                                    class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/70 text-[#FAF6F0] hover:border-[#D4AF37] transition">
+                                    class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/80 text-[#FAF6F0] hover:border-[#D4AF37] transition">
                                 🌅 Golden Sunset
                             </button>
                             <button type="button" data-filter="cool"
-                                    class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/70 text-[#FAF6F0] hover:border-[#D4AF37] transition">
+                                    class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/80 text-[#FAF6F0] hover:border-[#D4AF37] transition">
                                 ❄️ Cyber Cool
                             </button>
                             <button type="button" data-filter="retro90"
-                                    class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/70 text-[#FAF6F0] hover:border-[#D4AF37] transition">
+                                    class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/80 text-[#FAF6F0] hover:border-[#D4AF37] transition">
                                 📼 Retro 90s
                             </button>
                             <button type="button" data-filter="bw"
-                                    class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/70 text-[#FAF6F0] hover:border-[#D4AF37] transition">
+                                    class="filter-btn py-2.5 px-2.5 rounded-xl text-xs font-semibold border border-[#D4AF37]/30 bg-[#240105]/80 text-[#FAF6F0] hover:border-[#D4AF37] transition">
                                 🖤 Classic Noir
                             </button>
                         </div>
                     </div>
 
-                    <!-- Pilihan Jumlah Strip, Warna Strip, Gaya Cetakan Aesthetic -->
+                    <!-- Jumlah Strip, Warna Strip & Gaya Cetakan -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div class="bg-[#3B0208]/75 border border-[#D4AF37]/25 rounded-2xl p-4">
+                        <div class="bg-[#3B0208]/80 border border-[#D4AF37]/25 rounded-2xl p-4">
                             <label for="strip_layout_select" class="block text-xs uppercase tracking-widest text-[#D4AF37] font-semibold mb-2">
                                 2. Jumlah Foto & Warna Strip (14 Varian)
                             </label>
@@ -208,10 +202,9 @@
                                     </option>
                                 </optgroup>
                             </select>
-                            <input type="hidden" id="frame_template_id" value="{{ $templates->first()->id ?? '' }}">
                         </div>
 
-                        <div class="bg-[#3B0208]/75 border border-[#D4AF37]/25 rounded-2xl p-4">
+                        <div class="bg-[#3B0208]/80 border border-[#D4AF37]/25 rounded-2xl p-4">
                             <label for="frame_theme_style" class="block text-xs uppercase tracking-widest text-[#D4AF37] font-semibold mb-2">
                                 3. Gaya Cetakan Aesthetic (14 Tema)
                             </label>
@@ -235,8 +228,8 @@
                         </div>
                     </div>
 
-                    <!-- Paket Stiker Heboh & Judul -->
-                    <div class="bg-[#3B0208]/75 border border-[#D4AF37]/25 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <!-- Paket Stiker & Judul/Teks -->
+                    <div class="bg-[#3B0208]/80 border border-[#D4AF37]/25 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
                             <label for="sticker_select" class="block text-xs uppercase tracking-widest text-[#D4AF37] font-semibold mb-2">
                                 4. Paket Stiker Heboh
@@ -273,59 +266,64 @@
                     </div>
                 </div>
 
-                <!-- KOLOM KANAN: PRATINJAU HASIL STRIP CANVAS & 2 PILIHAN DOWNLOAD / QR (5 Kolom) -->
-                <div class="lg:col-span-5 bg-[#3B0208]/65 border border-[#D4AF37]/25 rounded-2xl p-6 flex flex-col items-center">
+                <!-- KOLOM KANAN: PREVIEW STRIP, UNDUH KE HP & QR CODE (5 Kolom) -->
+                <div class="lg:col-span-5 bg-[#3B0208]/75 border border-[#D4AF37]/25 rounded-2xl p-6 flex flex-col items-center">
                     <div class="w-full flex items-center justify-between mb-4">
                         <span class="text-xs uppercase tracking-widest text-[#D4AF37] font-semibold">Live Strip Preview</span>
                         <span id="progress-text" class="text-xs text-[#F3E5AB]/80">0 / 4 Foto</span>
                     </div>
 
-                    <!-- Canvas Hasil Cetakan Strip -->
-                    <div class="w-full flex justify-center bg-[#160002]/85 p-4 rounded-xl border border-[#D4AF37]/20 overflow-auto max-h-[650px]">
-                        <canvas id="photobox-canvas" class="max-w-full h-auto rounded shadow-2xl"></canvas>
+                    <div class="w-full flex justify-center bg-[#160002] p-4 rounded-xl border border-[#D4AF37]/20 overflow-auto max-h-[650px]">
+                        <canvas id="photobox-canvas" class="max-w-full h-auto rounded"></canvas>
                     </div>
 
-                    <!-- HANYA 2 PILIHAN UTAMA: DOWNLOAD LANGSUNG & QR CODE -->
-                    <div id="action-buttons" class="hidden w-full mt-5">
+                    <div id="action-buttons" class="hidden w-full mt-5 space-y-3">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <button type="button" id="btn-download-local"
-                                    class="py-4 px-5 rounded-2xl font-extrabold text-xs sm:text-sm uppercase tracking-wider bg-gradient-to-r from-[#D4AF37] via-[#FFF0B3] to-[#D4AF37] text-[#240105] border-2 border-[#FFF0B3] shadow-[0_0_22px_rgba(212,175,55,0.45)] hover:shadow-[0_0_32px_rgba(212,175,55,0.75)] hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2.5">
+                                    class="py-4 px-5 rounded-2xl font-extrabold text-xs sm:text-sm uppercase tracking-wider bg-gradient-to-r from-[#D4AF37] via-[#FFF0B3] to-[#D4AF37] text-[#240105] border-2 border-[#FFF0B3] hover:brightness-105 active:scale-[0.99] transition flex items-center justify-center gap-2.5">
                                 <span class="text-xl">⬇️</span>
-                                <span>Download Langsung</span>
+                                <span>Simpan ke HP</span>
                             </button>
 
                             <button type="button" id="btn-generate-qr"
-                                    class="py-4 px-5 rounded-2xl font-extrabold text-xs sm:text-sm uppercase tracking-wider bg-gradient-to-r from-[#6B0F1A] via-[#9E1B2B] to-[#6B0F1A] text-[#FAF6F0] border-2 border-[#D4AF37] shadow-[0_0_22px_rgba(212,175,55,0.35)] hover:brightness-110 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2.5">
+                                    class="py-4 px-5 rounded-2xl font-extrabold text-xs sm:text-sm uppercase tracking-wider bg-gradient-to-r from-[#6B0F1A] via-[#9E1B2B] to-[#6B0F1A] text-[#FAF6F0] border-2 border-[#D4AF37] hover:brightness-110 active:scale-[0.99] transition flex items-center justify-center gap-2.5">
                                 <span class="text-xl">📱</span>
-                                <span>QR Code</span>
+                                <span>Buat QR Code</span>
                             </button>
                         </div>
-                        <p id="gallery-sync-status" class="mt-2.5 text-[11px] text-center text-[#F3E5AB]/80">
-                            Otomatis tersimpan ke Galeri saat diunduh atau dibuatkan QR.
+                        <p id="download-status" class="text-[11px] text-center text-[#F3E5AB]/80">
+                            Simpan langsung ke galeri/perangkat HP atau buat QR Code untuk dipindai.
                         </p>
                     </div>
 
-                    <!-- KOTAK QR CODE DOWNLOAD -->
-                    <div id="qr-download-box" class="hidden w-full mt-5 bg-[#240105] border-2 border-[#D4AF37] rounded-2xl p-5 text-center shadow-2xl">
+                    <!-- KOTAK QR CODE RAPI -->
+                    <div id="qr-download-box" class="hidden w-full mt-5 bg-[#190103] border-2 border-[#D4AF37] rounded-2xl p-5 text-center">
                         <div class="flex items-center justify-between mb-2">
-                            <span class="text-[11px] uppercase tracking-widest text-[#D4AF37] font-bold">Scan Barcode Download</span>
-                            <button type="button" id="btn-close-qr" class="text-xs text-[#F3E5AB]/70 hover:text-white">✕ Tutup</button>
+                            <span class="text-xs uppercase tracking-widest text-[#D4AF37] font-bold">✨ Velvet Booth QR Pass</span>
+                            <button type="button" id="btn-close-qr" class="text-xs text-[#F3E5AB]/75 hover:text-white px-2 py-0.5 rounded bg-[#3B0208]">✕ Tutup</button>
                         </div>
                         <p class="text-xs text-[#FAF6F0]/80 mb-4">
-                            Arahkan kamera HP kamu ke QR Code di bawah ini untuk langsung mengunduh strip foto.
+                            Scan QR Code ini dengan kamera HP untuk membuka tautan unduhan strip foto.
                         </p>
-                        <div class="inline-block bg-white p-3.5 rounded-xl shadow-inner">
+
+                        <div class="inline-flex flex-col items-center bg-white p-4 rounded-2xl border-2 border-[#D4AF37]">
                             <div id="qrcode-container"></div>
+                            <span class="mt-2.5 text-[10px] font-bold uppercase tracking-widest text-[#4A0404]">
+                                Velvet Maroon Studio
+                            </span>
                         </div>
-                        <p id="qr-status-text" class="mt-3 text-[11px] text-[#F3E5AB]/75">
-                            Siap di-scan dengan kamera HP Android / iPhone
-                        </p>
+
+                        <div class="mt-4 flex flex-col sm:flex-row items-center justify-center gap-2">
+                            <a id="qr-direct-link" href="#" target="_blank" rel="noopener"
+                               class="w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider bg-[#D4AF37] text-[#240105] hover:brightness-110 transition">
+                                Buka Tautan QR
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- FOOTER COPYRIGHT -->
         <footer class="max-w-7xl mx-auto w-full mt-12 pt-6 border-t border-[#D4AF37]/20 text-center">
             <p class="text-xs tracking-wider text-[#F3E5AB]/75">
                 &copy; 2026 <span class="text-[#D4AF37] font-semibold">Velvet Maroon Studio</span> • Created by <span class="text-[#FAF6F0] font-semibold">Muhammad Naufal</span>
@@ -351,8 +349,9 @@
             const qrDownloadBox = document.getElementById('qr-download-box');
             const btnCloseQr = document.getElementById('btn-close-qr');
             const qrContainer = document.getElementById('qrcode-container');
+            const qrDirectLink = document.getElementById('qr-direct-link');
             const actionButtons = document.getElementById('action-buttons');
-            const gallerySyncStatus = document.getElementById('gallery-sync-status');
+            const downloadStatus = document.getElementById('download-status');
 
             const countdownOverlay = document.getElementById('countdown-overlay');
             const countdownNumber = document.getElementById('countdown-number');
@@ -361,7 +360,6 @@
             const progressText = document.getElementById('progress-text');
 
             const stripLayoutSelect = document.getElementById('strip_layout_select');
-            const frameTemplateIdInput = document.getElementById('frame_template_id');
             const themeStyleSelect = document.getElementById('frame_theme_style');
             const stickerSelect = document.getElementById('sticker_select');
             const titleInput = document.getElementById('photo_title');
@@ -373,7 +371,7 @@
             let activeFilter = 'none';
             let capturedFrames = [];
             let isCapturing = false;
-            let hasSavedCurrentSession = false;
+            let latestObjectUrl = null;
 
             const STICKER_PACKS = {
                 party: ['🎉', '🥳', '🎊', '🎈', '✨', '🪩', '💥', '🥂'],
@@ -417,32 +415,21 @@
                 fisheye:   'contrast(1.12) saturate(1.22)'
             };
 
-            function resetSessionSaveFlag() {
-                hasSavedCurrentSession = false;
-                if (gallerySyncStatus) {
-                    gallerySyncStatus.textContent = 'Otomatis tersimpan ke Galeri saat diunduh atau dibuatkan QR.';
-                }
-            }
-
-            function getVideoTransformStyle() {
+            function applyVideoStyle() {
                 const mirrorScale = isMirrored ? -1 : 1;
                 const zoomScale = activeFilter === 'fisheye' ? 1.24 : 1;
-                return `scale(${mirrorScale * zoomScale}, ${zoomScale})`;
-            }
-
-            function applyVideoStyle() {
-                video.style.transform = getVideoTransformStyle();
+                video.style.transform = `scale(${mirrorScale * zoomScale}, ${zoomScale})`;
                 video.style.filter = FILTER_MAP[activeFilter] || 'none';
                 video.style.borderRadius = activeFilter === 'fisheye' ? '9999px' : '0px';
 
                 if (isMirrored) {
                     btnToggleMirror.textContent = '🪞 Mirror: ON';
                     btnToggleMirror.classList.add('bg-[#D4AF37]', 'text-[#240105]');
-                    btnToggleMirror.classList.remove('bg-[#240105]/85', 'text-[#F3E5AB]');
+                    btnToggleMirror.classList.remove('bg-[#240105]/90', 'text-[#F3E5AB]');
                 } else {
                     btnToggleMirror.textContent = '🪞 Mirror: OFF';
                     btnToggleMirror.classList.remove('bg-[#D4AF37]', 'text-[#240105]');
-                    btnToggleMirror.classList.add('bg-[#240105]/85', 'text-[#F3E5AB]');
+                    btnToggleMirror.classList.add('bg-[#240105]/90', 'text-[#F3E5AB]');
                 }
             }
 
@@ -477,10 +464,10 @@
                 btn.addEventListener('click', () => {
                     document.querySelectorAll('.filter-btn').forEach(b => {
                         b.classList.remove('active', 'bg-[#D4AF37]', 'text-[#240105]', 'border-[#D4AF37]');
-                        b.classList.add('bg-[#240105]/70', 'text-[#FAF6F0]', 'border-[#D4AF37]/30');
+                        b.classList.add('bg-[#240105]/80', 'text-[#FAF6F0]', 'border-[#D4AF37]/30');
                     });
                     btn.classList.add('active', 'bg-[#D4AF37]', 'text-[#240105]', 'border-[#D4AF37]');
-                    btn.classList.remove('bg-[#240105]/70', 'text-[#FAF6F0]', 'border-[#D4AF37]/30');
+                    btn.classList.remove('bg-[#240105]/80', 'text-[#FAF6F0]', 'border-[#D4AF37]/30');
 
                     activeFilter = btn.dataset.filter;
                     applyVideoStyle();
@@ -510,21 +497,16 @@
                 if (isFisheye) {
                     targetCtx.fillStyle = '#120608';
                     targetCtx.fillRect(x, y, w, h);
-                    const cx = x + w / 2;
-                    const cy = y + h / 2;
-                    const r = Math.min(w, h) * 0.46;
                     targetCtx.beginPath();
-                    targetCtx.arc(cx, cy, r, 0, Math.PI * 2);
+                    targetCtx.arc(x + w / 2, y + h / 2, Math.min(w, h) * 0.46, 0, Math.PI * 2);
                     targetCtx.clip();
                 }
 
                 if (mirror) {
                     targetCtx.translate(x + w, y);
                     targetCtx.scale(-1, 1);
-                    targetCtx.drawImage(sourceElement, sx, sy, sWidth, sHeight, 0, 0, w, h);
-                } else {
-                    targetCtx.drawImage(sourceElement, sx, sy, sWidth, sHeight, x, y, w, h);
                 }
+                targetCtx.drawImage(sourceElement, sx, sy, sWidth, sHeight, mirror ? 0 : x, mirror ? 0 : y, w, h);
 
                 if (isFisheye) {
                     targetCtx.restore();
@@ -576,7 +558,6 @@
 
                 galleryFileInput.value = '';
                 qrDownloadBox.classList.add('hidden');
-                resetSessionSaveFlag();
                 renderStripCanvas();
 
                 if (capturedFrames.length > 0) {
@@ -625,6 +606,7 @@
                 const textColor = palette.text;
 
                 const stickerPack = stickerSelect.value;
+                const customTitle = titleInput.value.trim();
                 const customCaption = captionInput.value.trim();
 
                 progressText.textContent = `${capturedFrames.length} / ${slotCount} Foto`;
@@ -756,7 +738,11 @@
                 ctx.textAlign = 'center';
                 ctx.fillStyle = textColor;
                 ctx.font = 'bold 19px Georgia, serif';
-                ctx.fillText(themeStyle === 'magazine' ? 'COVER STAR EDITION' : 'VELVET BOOTH', canvas.width / 2, footerStartY + 12);
+                ctx.fillText(
+                    customTitle || (themeStyle === 'magazine' ? 'COVER STAR EDITION' : 'VELVET BOOTH'),
+                    canvas.width / 2,
+                    footerStartY + 12
+                );
 
                 ctx.font = '12px sans-serif';
                 ctx.fillStyle = isLightBg ? '#6B0F1A' : 'rgba(243, 229, 171, 0.92)';
@@ -775,7 +761,6 @@
 
                 isCapturing = true;
                 capturedFrames = [];
-                resetSessionSaveFlag();
                 actionButtons.classList.add('hidden');
                 qrDownloadBox.classList.add('hidden');
                 resetBar.classList.add('hidden');
@@ -821,7 +806,6 @@
 
             btnReset.addEventListener('click', () => {
                 capturedFrames = [];
-                resetSessionSaveFlag();
                 actionButtons.classList.add('hidden');
                 qrDownloadBox.classList.add('hidden');
                 resetBar.classList.add('hidden');
@@ -829,146 +813,89 @@
                 renderStripCanvas();
             });
 
-            [stripLayoutSelect, themeStyleSelect, stickerSelect, captionInput].forEach(el => {
+            [stripLayoutSelect, themeStyleSelect, stickerSelect, titleInput, captionInput].forEach(el => {
                 el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', () => {
                     if (el === stripLayoutSelect) {
                         const newMax = parseInt(stripLayoutSelect.options[stripLayoutSelect.selectedIndex].dataset.slots || '4', 10);
                         if (capturedFrames.length > newMax) capturedFrames = capturedFrames.slice(0, newMax);
                     }
                     qrDownloadBox.classList.add('hidden');
-                    resetSessionSaveFlag();
                     renderStripCanvas();
                 });
             });
 
-            function getCompressedImageData(quality = 0.65, maxWidth = 520) {
-                if (canvas.width <= maxWidth) {
-                    return canvas.toDataURL('image/jpeg', quality);
-                }
-                const scale = maxWidth / canvas.width;
-                const smallCanvas = document.createElement('canvas');
-                smallCanvas.width = maxWidth;
-                smallCanvas.height = Math.round(canvas.height * scale);
-                smallCanvas.getContext('2d').drawImage(canvas, 0, 0, smallCanvas.width, smallCanvas.height);
-                return smallCanvas.toDataURL('image/jpeg', quality);
-            }
-
-            async function persistStripToGallery(sourceAction) {
-                if (hasSavedCurrentSession) return true;
-
-                const response = await fetch("{{ route('photobox.store') }}", {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                        'Accept': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        image_data: getCompressedImageData(0.72, 680),
-                        frame_template_id: frameTemplateIdInput.value,
-                        sticker_id: null,
-                        title: titleInput.value.trim(),
-                        caption_text: captionInput.value.trim(),
-                        filter_used: activeFilter,
-                        source_action: sourceAction
-                    })
-                });
-
-                const result = await response.json();
-                if (response.ok && result.success) {
-                    hasSavedCurrentSession = true;
-                    if (gallerySyncStatus) gallerySyncStatus.textContent = '✓ Tersimpan ke Galeri.';
-                    return true;
-                }
-                throw new Error(result.message || 'Gagal menyimpan ke galeri.');
-            }
-
-            btnDownloadLocal.addEventListener('click', async () => {
+            // Simpan langsung ke galeri/perangkat HP
+            btnDownloadLocal.addEventListener('click', () => {
                 if (btnDownloadLocal.dataset.busy === '1') return;
                 btnDownloadLocal.dataset.busy = '1';
 
                 const fileName = `VelvetBooth_${Date.now()}.png`;
                 canvas.toBlob(async (blob) => {
-                    if (blob) {
-                        const blobUrl = URL.createObjectURL(blob);
-                        const link = document.createElement('a');
-                        link.href = blobUrl;
-                        link.download = fileName;
-                        document.body.appendChild(link);
-                        link.click();
-                        link.remove();
-                        setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
+                    if (!blob) {
+                        btnDownloadLocal.dataset.busy = '0';
+                        return;
                     }
 
-                    try {
-                        await persistStripToGallery('direct');
-                    } catch (err) {
-                        if (gallerySyncStatus) gallerySyncStatus.textContent = '⚠ ' + err.message;
-                    } finally {
-                        btnDownloadLocal.dataset.busy = '0';
+                    const file = new File([blob], fileName, { type: 'image/png' });
+                    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+                    if (isMobile && navigator.canShare && navigator.canShare({ files: [file] })) {
+                        try {
+                            await navigator.share({
+                                files: [file],
+                                title: 'Velvet Booth Strip'
+                            });
+                            downloadStatus.textContent = '✓ Siap disimpan ke galeri HP.';
+                            btnDownloadLocal.dataset.busy = '0';
+                            return;
+                        } catch (err) {
+                            if (err.name === 'AbortError') {
+                                btnDownloadLocal.dataset.busy = '0';
+                                return;
+                            }
+                        }
                     }
+
+                    const blobUrl = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = blobUrl;
+                    link.download = fileName;
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+                    setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
+                    downloadStatus.textContent = '✓ File strip foto sedang diunduh ke perangkat.';
+                    btnDownloadLocal.dataset.busy = '0';
                 }, 'image/png');
             });
 
-           btnGenerateQr.addEventListener('click', async () => {
-                if (btnGenerateQr.disabled) return;
-                btnGenerateQr.disabled = true;
-                btnGenerateQr.innerHTML = '<span class="text-xl">⏳</span><span>Membuat QR...</span>';
+            // Buat QR Code cepat langsung dari strip lokal
+            btnGenerateQr.addEventListener('click', () => {
+                if (latestObjectUrl) {
+                    URL.revokeObjectURL(latestObjectUrl);
+                    latestObjectUrl = null;
+                }
 
-                let qrTargetUrl = "{{ route('gallery.index') }}";
-
-                try {
-                    const savePromise = persistStripToGallery('qr').catch((err) => {
-                        if (gallerySyncStatus) gallerySyncStatus.textContent = '⚠ ' + err.message;
-                    });
-
-                    @if (\Illuminate\Support\Facades\Route::has('photobox.qr.upload'))
-                        const controller = new AbortController();
-                        const timerId = setTimeout(() => controller.abort(), 12000);
-
-                        try {
-                            const response = await fetch("{{ route('photobox.qr.upload') }}", {
-                                method: 'POST',
-                                signal: controller.signal,
-                                headers: {
-                                    'Content-Type': 'application/json',
-                                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                                    'Accept': 'application/json'
-                                },
-                                body: JSON.stringify({
-                                    image_data: getCompressedImageData(0.6, 480)
-                                })
-                            });
-
-                            const result = await response.json();
-                            if (response.ok && result.success && result.download_url) {
-                                qrTargetUrl = result.download_url;
-                            }
-                        } catch (uploadErr) {
-                            // Jika upload QR lambat/timeout, tetap gunakan URL galeri agar QR tetap muncul
-                            console.warn('QR upload fallback ke galeri:', uploadErr.message);
-                        } finally {
-                            clearTimeout(timerId);
-                        }
-                    @endif
+                canvas.toBlob((blob) => {
+                    if (!blob) return;
+                    latestObjectUrl = URL.createObjectURL(blob);
 
                     qrContainer.innerHTML = '';
                     new QRCode(qrContainer, {
-                        text: qrTargetUrl,
-                        width: 190,
-                        height: 190,
+                        text: latestObjectUrl,
+                        width: 184,
+                        height: 184,
                         colorDark: "#240105",
                         colorLight: "#FFFFFF",
                         correctLevel: QRCode.CorrectLevel.L
                     });
 
+                    qrDirectLink.href = latestObjectUrl;
+                    qrDirectLink.download = `VelvetBooth_${Date.now()}.png`;
                     qrDownloadBox.classList.remove('hidden');
                     qrDownloadBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                    await savePromise;
-                } finally {
-                    btnGenerateQr.disabled = false;
-                    btnGenerateQr.innerHTML = '<span class="text-xl">📱</span><span>QR Code</span>';
-                }
+                    downloadStatus.textContent = '✓ QR Code siap dipindai.';
+                }, 'image/jpeg', 0.8);
             });
 
             btnCloseQr.addEventListener('click', () => qrDownloadBox.classList.add('hidden'));

@@ -1,5 +1,4 @@
 <x-guest-layout>
-    <!-- Session Status -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
     <div class="text-center mb-6">
@@ -10,7 +9,6 @@
     <form method="POST" action="{{ route('login') }}" class="space-y-4">
         @csrf
 
-        <!-- Email Address -->
         <div>
             <label for="email" class="block text-xs font-bold uppercase tracking-wider text-[#4A0404] mb-1.5">
                 Alamat Email
@@ -27,7 +25,6 @@
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
 
-        <!-- Password -->
         <div>
             <label for="password" class="block text-xs font-bold uppercase tracking-wider text-[#4A0404] mb-1.5">
                 Password
@@ -42,11 +39,10 @@
             <x-input-error :messages="$errors->get('password')" class="mt-2" />
         </div>
 
-        <!-- Remember Me -->
         <div class="flex items-center justify-between pt-1">
             <label for="remember_me" class="inline-flex items-center cursor-pointer">
                 <input id="remember_me" type="checkbox" name="remember"
-                       class="rounded border-stone-300 text-[#4A0404] shadow-sm focus:ring-[#D4AF37]">
+                       class="rounded border-stone-300 text-[#4A0404] focus:ring-[#D4AF37]">
                 <span class="ms-2 text-xs text-stone-600">Ingat sesi saya</span>
             </label>
 
@@ -58,16 +54,14 @@
             @endif
         </div>
 
-        <!-- Tombol Merah Maroon Tulisan Putih -->
         <div class="pt-3">
             <button type="submit"
-                    class="w-full py-4 sm:py-5 px-6 rounded-2xl font-extrabold text-sm sm:text-base uppercase tracking-widest bg-[#5A070B] hover:bg-[#730B10] text-white border-2 border-[#D4AF37] shadow-[0_10px_25px_rgba(90,7,11,0.45)] hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2.5">
-                <span class="text-white">📸</span>
-                <span class="text-white">Masuk ke Studio</span>
+                    class="w-full py-4 px-6 rounded-2xl font-extrabold text-sm sm:text-base uppercase tracking-widest bg-[#5A070B] hover:bg-[#730B10] text-white border-2 border-[#D4AF37] transition flex items-center justify-center gap-2.5">
+                <span>📸</span>
+                <span>Masuk ke Studio</span>
             </button>
         </div>
 
-        <!-- Link Daftar Akun Baru -->
         @if (Route::has('register'))
             <p class="text-center text-xs text-stone-600 pt-3 border-t border-stone-200">
                 Belum punya akun?
